@@ -1,0 +1,35 @@
+/* Memory purple (#8e4ec6 on #f5effb) marks only memory, matching the LZX workbench. */
+.root, .rootOff { min-width: 0; }
+.header {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--simin-memory-soft, #f5effb);
+  color: var(--simin-memory, #8e4ec6);
+  font: var(--dsw-font-xxs-12);
+  text-align: left;
+  cursor: pointer;
+}
+.rootOff .header { background: none; padding-left: 0; color: var(--dsw-alias-label-tertiary); }
+.header:hover { filter: brightness(.97); }
+.icon { flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chevron, .openChevron { flex: none; color: inherit; opacity: .7; }
+.openChevron { transform: rotate(180deg); }
+.body {
+  margin-top: 6px;
+  padding: 10px 12px;
+  max-height: 240px;
+  overflow: auto;
+  border-radius: var(--dsw-radius-xl);
+  background: var(--dsw-alias-markdown-code-block);
+  color: var(--dsw-alias-label-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--dsw-font-xxs-12);
+}

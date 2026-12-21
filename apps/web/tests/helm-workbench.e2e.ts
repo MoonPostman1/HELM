@@ -1,0 +1,82 @@
+/** Exercise the local workbench with disposable files and an independent browser profile. */
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { chromium, type Browser } from 'playwright'
+import { expect, it } from 'vitest'
+import { launchWebScaffold } from './scaffold.ts'
+
+it('keeps home text separate from the PRD and saves a brief only from a finalized source', async () => {
+  const scaffold = await launchWebScaffold()
+  const folder = join(scaffold.workspaceCwd, 'projects', '测试工作台')
+  const source = join(folder,'PRD.md')
+  const contents = '# 需求验证\n\n保留原有工具和记录。'
+  let browser: Browser | undefined
+  try {
+    await mkdir(folder,{recursive:true})
+    await writeFile(source,contents)
+    browser = await chromium.launch(process.platform === 'darwin' ? {channel:'chrome'} : {})
+    const page = await browser.newPage({ locale:'zh-CN',viewport:{width:1440,height:900} })
+    page.setDefaultTimeout(10000)
+    const button = (name: string) => page.getByRole('button',{name,exact:true}).first()
+    const dialog = page.getByRole('dialog').last()
+    const composer = page.locator('[data-simin-chat-slot] [contenteditable=true]').first()
+    await page.goto(scaffold.authenticatedUrl)
+    await page.locator('[data-simin-page="home"]').waitFor()
+    for (const name of ['我知道了','继续','稍后配置']) {
+      if (await button(name).isVisible()) await button(name).click()
+    }
+    await button('全部工具').click()
+    await dialog.getByRole('button',{name:/方法地图/u}).click()
+    await page.locator('[data-simin-page="methods"]').waitFor()
+    expect(await page.locator('button').filter({hasText:'/aipm-'}).count()).toBe(10)
+    await button('搜索 ⌘K').click()
+    await dialog.getByRole('textbox').fill('研发任务')
+    await dialog.getByRole('option', { name: '研发任务' }).click()
+    await dialog.getByRole('button', { name: /测试工作台/u }).waitFor()
+    await page.keyboard.press('Escape')
+    await button('工作台').click()
+    await composer.fill('未发送的想法')
+    await button('关联项目').click()
+    await dialog.getByRole('button',{name:/测试工作台/u}).click()
+    await page.locator('[data-status="ready"]').waitFor()
+    await expect.poll(() => composer.innerText()).toContain('未发送的想法')
+    await button('测试工作台').click()
+    await button('研发任务').click()
+    await page.getByText(/先在需求文档中确认/u).waitFor()
+    await button('需求文档').click()
+    await button('给我选项').waitFor()
+    await expect.poll(() => composer.innerText()).toContain('我们来改')
+    await composer.fill('保留文档讨论中的补充')
+    await button('给我选项').click()
+    await expect.poll(() => composer.innerText()).toContain('可选择的方案')
+    expect(await composer.innerText()).toContain('保留文档讨论中的补充')
+    await button('确认定稿').click()
+    await dialog.getByRole('button',{name:'确认定稿'}).click()
+    await page.getByText(/v0.1/u).first().waitFor()
+    await button('研发任务').click()
+    await button('保存为新文档').waitFor()
+    await page.getByLabel('文档名',{exact:false}).first().fill('交付测试.md')
+    await button('保存为新文档').click()
+    await expect.poll(async () => readFile(join(folder,'交付测试.md'),'utf8').catch(() => '')).toContain(contents)
+    expect(await readFile(source,'utf8')).toBe(contents)
+    await button('工作台').click()
+    await expect.poll(() => composer.innerText()).toContain('未发送的想法')
+    expect(await page.locator('[data-simin-page="home"]').evaluate(element => element.getBoundingClientRect().bottom)).toBe(900)
+    await button('梳理想法').click()
+    await expect.poll(() => composer.innerText()).toContain('我的想法是：未发送的想法')
+    await button('全部工具').click()
+    await dialog.getByRole('button', { name: /自动任务/u }).click()
+    const change = page.locator('section').filter({ has: page.getByRole('heading', { name: '需求变更检查' }) }).last()
+    await change.getByRole('switch').waitFor()
+    expect(await page.getByRole('switch').count()).toBe(5)
+    expect(await change.getByRole('switch').isChecked()).toBe(false)
+    await change.getByRole('combobox').selectOption('remind')
+    await expect.poll(() => change.getByRole('combobox').inputValue()).toBe('remind')
+    await change.getByRole('button', { name: '立即执行' }).click()
+    await change.getByText(/已有定稿的文档暂无未定稿修改/u).waitFor()
+    expect(await change.getByRole('switch').isChecked()).toBe(false)
+  } finally {
+    await browser?.close()
+    await scaffold.close()
+  }
+})

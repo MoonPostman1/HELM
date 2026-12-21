@@ -1,0 +1,75 @@
+/* Long-term memory surfaces (prototypes/simin-v3: .mempage, .memrow, .pc-mem, .cbtn.memb). Memory purple is reserved for memory marks. Tokens come from the enclosing .shell or .menu. */
+.page { max-width: 880px; margin: 0 auto; padding: 18px 36px 64px; }
+.toggles { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.swl { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.notice { margin: 0 0 14px; color: var(--danger); font-size: 12px; }
+
+.pend { margin-bottom: 18px; border: 1px solid #e6dcf5; border-radius: var(--dsw-radius-md); background: linear-gradient(165deg, #f8f5fd, var(--surface) 55%); }
+.pendHead { display: flex; align-items: center; gap: 8px; padding: 12px 16px 4px; font-size: 13px; }
+.pendHead > svg { color: var(--memory); }
+.pendHead b { font-weight: 500; }
+.pendHead .hint { margin-left: auto; color: var(--faint); font-size: 11.5px; }
+.pendList { padding: 0 16px 6px; }
+.pendList > .row { padding-left: 0; padding-right: 0; border-radius: 0; }
+.pendList > .row:hover { background: transparent; }
+.pendList > .row + .row { border-top: 1px solid var(--line); }
+
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.tab { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; corner-shape: round; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+.tab:hover { color: var(--ink); background: var(--soft); }
+.tabOn, .tabOn:hover { color: var(--onPrimary); background: var(--primary); border-color: var(--primary); }
+.count { font: 10.5px var(--mono); opacity: .7; }
+
+.group { margin-top: 18px; }
+.group h4 { margin: 0 4px 4px; color: var(--faint); font-size: 11.5px; font-weight: 400; }
+.row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--dsw-radius-md); }
+.row:hover { background: var(--soft); }
+.body { flex: 1; min-width: 0; }
+.t1 { display: block; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.t2 { display: flex; align-items: center; gap: 4px; margin-top: 1px; color: var(--faint); font-size: 11px; }
+.acts { display: flex; align-items: center; gap: 4px; opacity: 0; transition: opacity .12s; }
+.row:hover .acts, .row:focus-within .acts, .actsOn { opacity: 1; }
+@media (hover: none) { .acts { opacity: 1; } }
+
+.edit { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.edit textarea, .add input, .edit select, .add select { border: 1px solid var(--line); border-radius: var(--dsw-radius-sm); padding: 6px 9px; background: var(--surface); color: var(--ink); font-size: 12.5px; outline: 0; }
+.edit textarea { min-height: 54px; resize: vertical; line-height: 1.55; }
+.edit textarea:focus, .add input:focus, .edit select:focus, .add select:focus { border-color: var(--line2); box-shadow: 0 0 0 var(--dsw-focus-ring-width) var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); }
+.editBar { display: flex; align-items: center; gap: 6px; }
+.editBar select { height: 26px; padding: 0 6px; }
+
+.add { display: flex; align-items: center; gap: 8px; margin-top: 18px; padding: 8px 10px; border-radius: var(--dsw-radius-md); background: var(--soft); }
+.add input { flex: 1; min-width: 0; height: 28px; }
+.add select { height: 28px; padding: 0 6px; }
+.empty { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; padding: 22px 16px; border: 1px solid var(--line); border-radius: var(--dsw-radius-md); color: var(--faint); font-size: 12.5px; }
+.empty > svg { color: var(--memory); }
+
+.forgotHead { display: flex; align-items: center; gap: 6px; margin-top: 28px; color: var(--muted); font-size: 12px; }
+.forgotHead:hover { color: var(--ink); }
+.forgotHead .hint { color: var(--faint); font-size: 11.5px; }
+.chev { transition: transform .15s; }
+.chevOpen { transform: rotate(180deg); }
+.forgotList { margin-top: 6px; }
+.forgotList .t1 { color: var(--muted); }
+
+.foot { display: flex; gap: 9px; margin-top: 28px; padding: 12px 14px; border-radius: var(--dsw-radius-md); background: var(--soft); color: var(--muted); font-size: 12px; line-height: 1.65; }
+.foot > svg { margin-top: 3px; color: var(--faint); }
+.path { font-family: var(--mono); font-size: 11.5px; overflow-wrap: anywhere; }
+
+/* Inbox memory suggestions */
+.irow { display: flex; align-items: center; gap: 12px; padding: 11px 14px; }
+.irow + .irow { border-top: 1px solid var(--line); }
+.irowBody { flex: 1; min-width: 0; }
+.irowActs { display: flex; gap: 6px; flex: none; }
+
+/* Project folder memory card */
+.cardList { flex: 1; display: block; padding: 0; color: var(--muted); font-size: 11.5px; line-height: 1.65; min-width: 0; }
+.cardList > span { display: block; position: relative; padding-left: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cardList > span::before { content: ""; position: absolute; left: 2px; top: .75em; width: 3px; height: 3px; corner-shape: round; border-radius: 50%; background: #b9a3d6; }
+.cardMeta { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
+.cardEmpty { flex: 1; color: var(--muted); font-size: 11.5px; line-height: 1.65; }
+
+/* Composer memory control */
+button.cbtnMem { color: var(--memory); }
+button.cbtnOff { color: var(--faint); }
+.menuHead { padding: 6px 9px 4px; color: var(--faint); font-size: 11px; }
