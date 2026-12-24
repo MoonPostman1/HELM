@@ -1,16 +1,16 @@
 /** HELM uses the existing workspace, document and tool routes for every action. */
 import { Modal } from '@deepseek-ai/dsh-client-ui-primitives'
 import { useShell } from './shell-api.ts'
-import type { HelmPanel, SiminShellApi } from './shell-api.ts'
-import type { SiminProject } from './simin-api.ts'
-import { Icon, Orb, cx } from './SiminIcons.tsx'
-import type { SiminIconName } from './SiminIcons.tsx'
+import type { HelmPanel, HelmShellApi } from './shell-api.ts'
+import type { HelmProject } from './helm-api.ts'
+import { Icon, Orb, cx } from './HelmIcons.tsx'
+import type { HelmIconName } from './HelmIcons.tsx'
 import { queueDocDraft } from './doc-sessions.ts'
 import { stageCowriteDraft } from './pages/StageStrip.tsx'
 import { docTab } from './tabs-state.ts'
-import { isRequirementsDocument, projectUpdatedAt, stageDocKey } from './simin-model.ts'
-import type { SiminKey } from './simin-locales.ts'
-import css from './SiminShell.module.css'
+import { isRequirementsDocument, projectUpdatedAt, stageDocKey } from './helm-model.ts'
+import type { HelmKey } from './helm-locales.ts'
+import css from './HelmShell.module.css'
 
 /** Use the existing provider editor and connection test from both the palette and settings. */
 export function openApiSettings(): void {
@@ -33,7 +33,7 @@ const meaning = [
 ] as const
 
 /** Open the current requirements document, or prepare one in the existing co-writing flow. */
-export function openRequirements(api: SiminShellApi, project: SiminProject) {
+export function openRequirements(api: HelmShellApi, project: HelmProject) {
   const pending = api.inbox.proposals.find(item => item.project === project.name && isRequirementsDocument(item.file))
   const current = pending?.file ?? project.documents.find(isRequirementsDocument)
   if (current) {
@@ -64,18 +64,18 @@ export function HelmPanels({ panel }: { panel: HelmPanel }) {
   const api = useShell()
   const { t, open, snapshot } = api
   const close = () => { api.panel(null) }
-  const item = (icon: SiminIconName, label: string, action: () => void, hint?: string) =>
+  const item = (icon: HelmIconName, label: string, action: () => void, hint?: string) =>
     <button key={label} type="button" className={css.toolAction} onClick={() => { close(); action() }}>
       <span className={css.toolSymbol}><Icon name={icon} size={17} /></span>
       <span><strong>{label}</strong>{hint && <small>{hint}</small>}</span><Icon name="chevR" size={12} />
     </button>
-  const pick = (project: SiminProject) => {
+  const pick = (project: HelmProject) => {
     if (panel === 'link') api.linkProject(project)
     else if (panel === 'write') openRequirements(api, project)
     else if (panel === 'task' || panel === 'verify') open(`space:${panel}/${project.name}`)
     else open(`project:${project.name}`)
   }
-  const hint: SiminKey = panel === 'link' ? 'helm.scope' : 'helm.use'
+  const hint: HelmKey = panel === 'link' ? 'helm.scope' : 'helm.use'
   return <Modal open onClose={close} title={t(titles[panel])} closeLabel={t('close')} className={cx(css.dialog, css.helmPanel)}>
     {panel === 'brand' ? <Brand /> : panel === 'tools' ? <>
       <div className={css.toolGrid}>

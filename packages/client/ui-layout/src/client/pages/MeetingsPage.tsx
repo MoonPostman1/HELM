@@ -1,9 +1,9 @@
 /** Read-only Feishu sources and a local notes editor. Authorization stays in the user's CLI. */
 import { useEffect, useState } from 'react'
-import { PageHead, Tag } from '../SiminWidgets.tsx'
+import { PageHead, Tag } from '../HelmWidgets.tsx'
 import { useShell } from '../shell-api.ts'
 import { command, DraftActions, problem, ProjectChoice } from './WorkTools.tsx'
-import css from '../SiminShell.module.css'
+import css from '../HelmShell.module.css'
 import ui from './WorkTools.module.css'
 
 interface Connection { loggedIn: boolean; userName: string; loginCommand: string }

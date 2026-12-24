@@ -1,9 +1,9 @@
 /** Controls under the conversation composer: write mode, scope and the memory menu seat. */
 import { useShell } from './shell-api.ts'
-import { Icon, cx } from './SiminIcons.tsx'
-import { PopoverMenu } from './SiminWidgets.tsx'
-import { siminExtensions } from './simin-extensions.tsx'
-import css from './SiminShell.module.css'
+import { Icon, cx } from './HelmIcons.tsx'
+import { PopoverMenu } from './HelmWidgets.tsx'
+import { helmExtensions } from './helm-extensions.tsx'
+import css from './HelmShell.module.css'
 
 /**
  * Render the composer control row.
@@ -14,7 +14,7 @@ export function ComposerControls({ project, home = false }: { project?: string |
   const api = useShell()
   const { t } = api
   const readOnly = api.snapshot.settings.readOnly
-  const Memory = siminExtensions.ComposerMemory
+  const Memory = helmExtensions.ComposerMemory
   return <div className={css.cbar}>
     <PopoverMenu label={t('mode.label')} triggerClassName={cx(css.cbtn, css.cbtnMode, readOnly && css.cbtnReadOnly)} trigger={<><Icon name={readOnly ? 'eye' : 'shield'} size={13} /><span className={css.cbtnLabel}>{t(readOnly ? 'mode.readOnly' : 'mode.confirm')}</span><Icon name="chevD" size={11} className={css.cbtnChev} /></>} items={[
       { key: 'confirm', icon: 'shield', label: t('mode.confirm'), checked: !readOnly, onSelect: () => { api.saveSettings({ readOnly: false }) } },

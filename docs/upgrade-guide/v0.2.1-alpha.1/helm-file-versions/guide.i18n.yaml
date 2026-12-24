@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/helm-file-versions/guide.md
+/:
+  en: 8f33a7cedf944ad8
+  zh: 7651ffc489cfebea
+/helm-document-versions:
+  en: 0de6671307ab7b56
+  zh: 1043bddd9ab21a24
+/helm-document-versions/change:
+  en: 2d4b71e52152839b
+  zh: 6c3e6c515ea189ac
+/helm-document-versions/migration:
+  en: 922ae62098028a68
+  zh: 8ffdb81729cecab8

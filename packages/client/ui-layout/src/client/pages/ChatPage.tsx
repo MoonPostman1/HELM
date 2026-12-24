@@ -2,11 +2,11 @@
 import { useMemo } from 'react'
 import { ChatSlot } from '../ChatHost.tsx'
 import { ComposerControls } from '../ComposerControls.tsx'
-import { chatRow, chatRows } from '../simin-model.ts'
+import { chatRow, chatRows } from '../helm-model.ts'
 import { useShell } from '../shell-api.ts'
-import { Icon, cx } from '../SiminIcons.tsx'
-import { Tag } from '../SiminWidgets.tsx'
-import css from '../SiminShell.module.css'
+import { Icon, cx } from '../HelmIcons.tsx'
+import { Tag } from '../HelmWidgets.tsx'
+import css from '../HelmShell.module.css'
 
 /**
  * Render a `chat:<sessionId>` tab.

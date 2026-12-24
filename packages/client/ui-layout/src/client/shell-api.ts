@@ -1,66 +1,67 @@
 /** Shell services shared by the sidebar, top bar and pages through React context. */
 import { createContext, useContext } from 'react'
-import type { SiminProject, SiminRecord, SiminSettings, SiminSnapshot, SiminTrash } from './simin-api.ts'
-import type { SiminKey } from './simin-locales.ts'
-import type { SiminInbox, SiminSessionList, SiminTranslate } from './simin-model.ts'
-import type { SiminOpenRequest, SiminPreferences } from './simin-state.ts'
-import type { SiminTabKey, SiminTabsState } from './tabs-state.ts'
+import type { HelmProject, HelmRecord, HelmSettings, HelmSnapshot, HelmTrash } from './helm-api.ts'
+import type { HelmKey } from './helm-locales.ts'
+import type { HelmInbox, HelmSessionList, HelmTranslate } from './helm-model.ts'
+import type { HelmOpenRequest, HelmPreferences } from './helm-state.ts'
+import type { HelmTabKey, HelmTabsState } from './tabs-state.ts'
 
 /** A modal the shell owns. */
-export type SiminDialog =
+export type HelmDialog =
   | { kind: 'create'; idea?: string }
   | { kind: 'rename' | 'trash'; project: string; file: string; version: string }
-  | { kind: 'purge'; deleted: SiminTrash }
+  | { kind: 'purge'; deleted: HelmTrash }
   | { kind: 'preview'; file: string; markdown: string }
   | { kind: 'newDoc'; project: string }
-  | { kind: 'decide'; project: string; decision: SiminRecord }
+  | { kind: 'decide'; project: string; decision: HelmRecord }
 
+/** Secondary panels opened from workbench navigation. */
 export type HelmPanel = 'brand' | 'tools' | 'link' | 'task' | 'verify' | 'write' | 'switch' | 'account'
 
 /** Connection state of the shared conversation for the active tab. */
-export type SiminChatStatus = 'ready' | 'loading' | 'error' | 'missing' | 'unavailable'
+export type HelmChatStatus = 'ready' | 'loading' | 'error' | 'missing' | 'unavailable'
 
 /** Everything a page or chrome component may read or do. */
-export interface SiminShellApi {
-  t: SiminTranslate
-  snapshot: SiminSnapshot
+export interface HelmShellApi {
+  t: HelmTranslate
+  snapshot: HelmSnapshot
   loading: boolean
-  sessions: SiminSessionList
-  inbox: SiminInbox
-  prefs: SiminPreferences
-  setPrefs: (next: SiminPreferences) => void
-  tabs: SiminTabsState
-  pins: readonly SiminTabKey[]
+  sessions: HelmSessionList
+  inbox: HelmInbox
+  prefs: HelmPreferences
+  setPrefs: (next: HelmPreferences) => void
+  tabs: HelmTabsState
+  pins: readonly HelmTabKey[]
   /** Show a tab, opening it when needed (sidebar, palette, pins). */
-  open: (key: SiminTabKey) => void
+  open: (key: HelmTabKey) => void
   /**
    * Follow an in-page link: replaces a navigation page in place, otherwise opens a tab; ⌘/Ctrl-click always opens a tab.
    * @param key - link target.
    * @param event - the click, read for ⌘/Ctrl.
    */
-  navigate: (key: SiminTabKey, event?: { metaKey: boolean; ctrlKey: boolean }) => void
+  navigate: (key: HelmTabKey, event?: { metaKey: boolean; ctrlKey: boolean }) => void
   /** Replace the active tab in place (thread switches, home becoming a conversation). */
-  replace: (key: SiminTabKey) => void
-  close: (key: SiminTabKey) => void
-  pin: (key: SiminTabKey) => void
-  unpin: (key: SiminTabKey) => void
+  replace: (key: HelmTabKey) => void
+  close: (key: HelmTabKey) => void
+  pin: (key: HelmTabKey) => void
+  unpin: (key: HelmTabKey) => void
   resetPins: () => void
   /** Show a toast. */
   notify: (text: string) => void
-  notifyKey: (key: SiminKey) => void
+  notifyKey: (key: HelmKey) => void
   /** Localized text for a Host error code. */
   errorText: (error: unknown) => string
   refresh: () => Promise<void>
-  begin: (dialog: SiminDialog) => void
+  begin: (dialog: HelmDialog) => void
   /**
    * Open the project's main thread in a conversation tab, optionally prefilling the draft.
    * @param project - project whose main thread opens.
    * @param draft - text for the composer.
    * @param options - `submit` sends the draft once the conversation is ready, replacing unsent text.
    */
-  openMainThread: (project: SiminProject, draft?: string, options?: { submit?: boolean }) => void
+  openMainThread: (project: HelmProject, draft?: string, options?: { submit?: boolean }) => void
   /** Open a blank topic conversation in the project. */
-  newTopic: (project: SiminProject) => void
+  newTopic: (project: HelmProject) => void
   /** Session the workspace owner last reported shown. */
   shown: string | undefined
   /**
@@ -68,9 +69,9 @@ export interface SiminShellApi {
    * @param request - workspace and Session selection, as for `aipm-open-project`.
    * @param onReady - receives the Session id once the workspace owner opened it.
    */
-  showSession: (request: Omit<SiminOpenRequest, 'requestId'>, onReady?: (sessionId: string) => void) => void
+  showSession: (request: Omit<HelmOpenRequest, 'requestId'>, onReady?: (sessionId: string) => void) => void
   /** Document tabs opened before their file exists. */
-  drafts: ReadonlySet<SiminTabKey>
+  drafts: ReadonlySet<HelmTabKey>
   /** Open a document tab for a file LZX is about to write; it stays open while the file does not exist yet. */
   openDraft: (project: string, file: string) => void
   /** Show the memory page, focused on a project's memory when given (`aipm-memory-focus`). */
@@ -78,15 +79,15 @@ export interface SiminShellApi {
   /** Prefill the draft of the home conversation and show it. */
   homeDraft: (draft: string, linked?: boolean) => void
   /** Project chosen for the next home conversation. */
-  linkedProject: SiminProject | undefined
-  linkProject: (project?: SiminProject) => void
+  linkedProject: HelmProject | undefined
+  linkProject: (project?: HelmProject) => void
   /** Open the HELM catalog, brand or a project picker. */
   panel: (name: HelmPanel | null) => void
   search: () => void
   /** Connection state of the shared conversation for the active tab. */
-  chatStatus: SiminChatStatus
+  chatStatus: HelmChatStatus
   retryChat: () => void
-  saveSettings: (patch: Partial<SiminSettings>) => void
+  saveSettings: (patch: Partial<HelmSettings>) => void
   sidebarCollapsed: boolean
   toggleSidebar: () => void
   /** Copy text and confirm with a toast. */
@@ -94,13 +95,13 @@ export interface SiminShellApi {
 }
 
 /** Context carrying the shell services. */
-export const SiminShellContext = createContext<SiminShellApi | null>(null)
+export const HelmShellContext = createContext<HelmShellApi | null>(null)
 /**
  * Read the shell services.
  * @returns the services of the enclosing shell.
  */
-export function useShell(): SiminShellApi {
-  const value = useContext(SiminShellContext)
+export function useShell(): HelmShellApi {
+  const value = useContext(HelmShellContext)
   if (value === null) throw new Error('LZX shell context is missing')
   return value
 }

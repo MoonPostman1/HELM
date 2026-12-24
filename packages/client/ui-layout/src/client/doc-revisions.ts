@@ -5,19 +5,19 @@
  */
 
 /** One run of a revision: unchanged lines, or a hunk replacing `removed` lines with `added` lines. */
-export type SiminRevisionPart =
+export type HelmRevisionPart =
   | { kind: 'same'; lines: string[] }
   | { kind: 'change'; id: number; removed: string[]; added: string[] }
 /** A changed hunk. */
-export type SiminRevisionHunk = Extract<SiminRevisionPart, { kind: 'change' }>
+export type HelmRevisionHunk = Extract<HelmRevisionPart, { kind: 'change' }>
 /** The user's decision on one hunk. */
-export type SiminHunkDecision = 'accept' | 'reject'
+export type HelmHunkDecision = 'accept' | 'reject'
 /** Decisions by hunk id; absent hunks are undecided. */
-export type SiminHunkDecisions = Readonly<Record<number, SiminHunkDecision>>
+export type HelmHunkDecisions = Readonly<Record<number, HelmHunkDecision>>
 /** Body of `POST /aipm/decide`. */
-export interface SiminDecidePayload { id: string; allow: boolean; merged?: string }
+export interface HelmDecidePayload { id: string; allow: boolean; merged?: string }
 /** One span of an inline word diff. */
-export interface SiminInlineSpan { kind: 'same' | 'del' | 'ins'; text: string }
+export interface HelmInlineSpan { kind: 'same' | 'del' | 'ins'; text: string }
 
 // Largest LCS table built before a changed region falls back to one hunk.
 const LINE_CELLS = 4_000_000
@@ -61,7 +61,7 @@ function align<T>(a: readonly T[], b: readonly T[], limit: number): [number, num
  * @param after - proposed text.
  * @returns parts in document order; hunk ids count from 0. A new file is one hunk adding every line.
  */
-export function siminRevisionParts(before: string | null, after: string): SiminRevisionPart[] {
+export function helmRevisionParts(before: string | null, after: string): HelmRevisionPart[] {
   if (before === null) return [{ kind: 'change', id: 0, removed: [], added: after.split('\n') }]
   if (before === after) return [{ kind: 'same', lines: before.split('\n') }]
   const a = before.split('\n')
@@ -71,7 +71,7 @@ export function siminRevisionParts(before: string | null, after: string): SiminR
   let endA = a.length
   let endB = b.length
   while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) { endA--; endB-- }
-  const parts: SiminRevisionPart[] = []
+  const parts: HelmRevisionPart[] = []
   let id = 0
   const same = (lines: string[]): void => {
     if (lines.length === 0) return
@@ -107,8 +107,8 @@ export function siminRevisionParts(before: string | null, after: string): SiminR
  * @param parts - revision parts.
  * @returns hunks in document order.
  */
-export function siminRevisionHunks(parts: readonly SiminRevisionPart[]): SiminRevisionHunk[] {
-  return parts.filter((part): part is SiminRevisionHunk => part.kind === 'change')
+export function helmRevisionHunks(parts: readonly HelmRevisionPart[]): HelmRevisionHunk[] {
+  return parts.filter((part): part is HelmRevisionHunk => part.kind === 'change')
 }
 
 /**
@@ -117,7 +117,7 @@ export function siminRevisionHunks(parts: readonly SiminRevisionPart[]): SiminRe
  * @param decisions - decisions by hunk id; undecided hunks keep the original lines.
  * @returns the merged document text.
  */
-export function siminMergeRevision(parts: readonly SiminRevisionPart[], decisions: SiminHunkDecisions): string {
+export function helmMergeRevision(parts: readonly HelmRevisionPart[], decisions: HelmHunkDecisions): string {
   return parts.flatMap(part => part.kind === 'same' ? part.lines : decisions[part.id] === 'accept' ? part.added : part.removed).join('\n')
 }
 
@@ -129,11 +129,11 @@ export function siminMergeRevision(parts: readonly SiminRevisionPart[], decision
  * @returns `allow: true` when every hunk is accepted, `allow: false` when every hunk is rejected,
  * otherwise `allow: true` with the merged text.
  */
-export function siminDecidePayload(id: string, parts: readonly SiminRevisionPart[], decisions: SiminHunkDecisions): SiminDecidePayload {
-  const hunks = siminRevisionHunks(parts)
+export function helmDecidePayload(id: string, parts: readonly HelmRevisionPart[], decisions: HelmHunkDecisions): HelmDecidePayload {
+  const hunks = helmRevisionHunks(parts)
   if (hunks.every(hunk => decisions[hunk.id] === 'accept')) return { id, allow: true }
   if (hunks.every(hunk => decisions[hunk.id] !== 'accept')) return { id, allow: false }
-  return { id, allow: true, merged: siminMergeRevision(parts, decisions) }
+  return { id, allow: true, merged: helmMergeRevision(parts, decisions) }
 }
 
 // CJK characters compare one by one; other text compares by word, space run or symbol.
@@ -145,15 +145,15 @@ const TOKEN = /[぀-ヿ㐀-鿿豈-﫿＀-￯]|[\p{L}\p{N}_]+|\s+|[^\s\p{L}\p{N}_
  * @param added - added text.
  * @returns spans in order, or null when the texts share too little to read as one edited passage.
  */
-export function siminInlineDiff(removed: string, added: string): SiminInlineSpan[] | null {
+export function helmInlineDiff(removed: string, added: string): HelmInlineSpan[] | null {
   const a = removed.match(TOKEN) ?? []
   const b = added.match(TOKEN) ?? []
   const pairs = align(a, b, TOKEN_CELLS)
   if (pairs === null) return null
   const shared = pairs.reduce((sum, [i]) => sum + (a[i]?.length ?? 0), 0)
   if (shared < Math.min(removed.length, added.length) * 0.4) return null
-  const spans: SiminInlineSpan[] = []
-  const push = (kind: SiminInlineSpan['kind'], text: string): void => {
+  const spans: HelmInlineSpan[] = []
+  const push = (kind: HelmInlineSpan['kind'], text: string): void => {
     if (text === '') return
     const last = spans.at(-1)
     if (last?.kind === kind) last.text += text

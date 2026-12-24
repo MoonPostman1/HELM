@@ -1,10 +1,10 @@
 /** The ten product methods are installed in .agents/skills and selected in an editable conversation. */
 import { useState } from 'react'
-import { Icon } from '../SiminIcons.tsx'
-import { PageHead } from '../SiminWidgets.tsx'
+import { Icon } from '../HelmIcons.tsx'
+import { PageHead } from '../HelmWidgets.tsx'
 import { useShell } from '../shell-api.ts'
 import { ProjectChoice, useDiscuss } from './WorkTools.tsx'
-import css from '../SiminShell.module.css'
+import css from '../HelmShell.module.css'
 import ui from './WorkTools.module.css'
 
 const phases = [

@@ -1,10 +1,10 @@
 /** Local opt-in timers, run history and manual triggers. */
 import { useEffect, useState } from 'react'
-import { PageHead, Tag } from '../SiminWidgets.tsx'
+import { PageHead, Tag } from '../HelmWidgets.tsx'
 import { useShell } from '../shell-api.ts'
 import { command, problem } from './WorkTools.tsx'
 import type { IntegrationState, Job, Level } from './WorkTools.tsx'
-import css from '../SiminShell.module.css'
+import css from '../HelmShell.module.css'
 import ui from './WorkTools.module.css'
 
 const jobs: Job[] = ['minutes', 'changes', 'radar', 'weekly', 'morning']

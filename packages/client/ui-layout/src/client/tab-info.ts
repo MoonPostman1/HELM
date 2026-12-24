@@ -1,21 +1,21 @@
 /** Titles and icons of tabs, derived from Host data and the Session list. */
-import type { SiminSnapshot } from './simin-api.ts'
-import type { SiminSessionList, SiminTranslate } from './simin-model.ts'
-import { chatRow, openProposalsFor, plainName } from './simin-model.ts'
-import type { SiminIconName } from './SiminIcons.tsx'
-import type { SiminFixedTab, SiminTabKey } from './tabs-state.ts'
+import type { HelmSnapshot } from './helm-api.ts'
+import type { HelmSessionList, HelmTranslate } from './helm-model.ts'
+import { chatRow, openProposalsFor, plainName } from './helm-model.ts'
+import type { HelmIconName } from './HelmIcons.tsx'
+import type { HelmFixedTab, HelmTabKey } from './tabs-state.ts'
 import { parseTab } from './tabs-state.ts'
 
 /** Display data of one tab. */
-export interface SiminTabInfo {
+export interface HelmTabInfo {
   title: string
   /** `orb` draws the LZX orb instead of a stroke icon. */
-  icon: SiminIconName | 'orb'
+  icon: HelmIconName | 'orb'
   /** Tile color of fixed pages. */
   color?: string
   sub?: string
 }
-const FIXED: Record<SiminFixedTab, { icon: SiminIconName | 'orb'; color: string }> = {
+const FIXED: Record<HelmFixedTab, { icon: HelmIconName | 'orb'; color: string }> = {
   home: { icon: 'orb', color: '#657edb' },
   inbox: { icon: 'inbox', color: '#657edb' },
   projects: { icon: 'folder', color: '#27282b' },
@@ -33,7 +33,7 @@ const FIXED: Record<SiminFixedTab, { icon: SiminIconName | 'orb'; color: string 
  * @param kind - file family.
  * @returns stroke icon name.
  */
-export function fileIcon(kind: string): SiminIconName {
+export function fileIcon(kind: string): HelmIconName {
   return kind === 'html' ? 'code' : kind === 'image' ? 'image' : 'doc'
 }
 /**
@@ -46,8 +46,8 @@ export function fileIcon(kind: string): SiminIconName {
  * @returns display data, or null when the referent does not exist and, for a document, is not being drafted.
  */
 export function tabInfo(
-  key: SiminTabKey, snapshot: SiminSnapshot, sessions: SiminSessionList, t: SiminTranslate, drafts?: ReadonlySet<SiminTabKey>,
-): SiminTabInfo | null {
+  key: HelmTabKey, snapshot: HelmSnapshot, sessions: HelmSessionList, t: HelmTranslate, drafts?: ReadonlySet<HelmTabKey>,
+): HelmTabInfo | null {
   const tab = parseTab(key)
   if (tab === null) return null
   switch (tab.kind) {

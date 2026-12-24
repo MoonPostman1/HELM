@@ -1,16 +1,16 @@
 /** Inbox: revisions to confirm, decisions to make, recently finalized documents and todos. */
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { siminRecord } from '../simin-api.ts'
-import type { SiminProject, SiminRecord } from '../simin-api.ts'
-import { plainName, shortDate } from '../simin-model.ts'
-import { siminExtensions } from '../simin-extensions.tsx'
+import { helmRecord } from '../helm-api.ts'
+import type { HelmProject, HelmRecord } from '../helm-api.ts'
+import { plainName, shortDate } from '../helm-model.ts'
+import { helmExtensions } from '../helm-extensions.tsx'
 import { useShell } from '../shell-api.ts'
-import { Icon, cx } from '../SiminIcons.tsx'
-import type { SiminIconName } from '../SiminIcons.tsx'
-import { PageHead } from '../SiminWidgets.tsx'
+import { Icon, cx } from '../HelmIcons.tsx'
+import type { HelmIconName } from '../HelmIcons.tsx'
+import { PageHead } from '../HelmWidgets.tsx'
 import { docTab } from '../tabs-state.ts'
-import css from '../SiminShell.module.css'
+import css from '../HelmShell.module.css'
 
 const VISIBLE_TODOS = 5
 
@@ -19,7 +19,7 @@ const VISIBLE_TODOS = 5
  * @param props - icon, two text lines, action label and handler.
  * @returns the row.
  */
-export function InboxRow({ icon, title, sub, action, onClick, tone }: { icon: SiminIconName; title: string; sub: string; action: string; onClick: (event: { metaKey: boolean; ctrlKey: boolean }) => void; tone?: 'warn' | 'mem' }) {
+export function InboxRow({ icon, title, sub, action, onClick, tone }: { icon: HelmIconName; title: string; sub: string; action: string; onClick: (event: { metaKey: boolean; ctrlKey: boolean }) => void; tone?: 'warn' | 'mem' }) {
   return <button type="button" className={css.irow} onClick={onClick}>
     <span className={cx(css.pic, tone !== undefined && css[`pic_${tone}`])}><Icon name={icon} size={14} /></span>
     <span className={css.irowBody}><span className={css.t1}>{title}</span><span className={css.t2}>{sub}</span></span>
@@ -44,12 +44,12 @@ export function InboxGroup({ title, count, hint, children }: { title: string; co
  * @param props - project and todo.
  * @returns the row.
  */
-export function TodoRow({ project, item, showProject = true }: { project: SiminProject; item: SiminRecord; showProject?: boolean }) {
+export function TodoRow({ project, item, showProject = true }: { project: HelmProject; item: HelmRecord; showProject?: boolean }) {
   const api = useShell()
   const { t } = api
   const done = item.status === 'done'
   const toggle = (): void => {
-    void siminRecord('update', project.name, 'todos', { id: item.id, status: done ? 'open' : 'done' })
+    void helmRecord('update', project.name, 'todos', { id: item.id, status: done ? 'open' : 'done' })
       .then(() => api.refresh()).catch((error: unknown) => { api.notify(api.errorText(error)) })
   }
   const meta = [showProject ? project.name : '', item.due ?? '', item.source ?? ''].filter(Boolean).join(' · ')
@@ -67,7 +67,7 @@ export function InboxPage() {
   const api = useShell()
   const { t, inbox } = api
   const [allTodos, setAllTodos] = useState(false)
-  const InboxMemory = siminExtensions.InboxMemory
+  const InboxMemory = helmExtensions.InboxMemory
   const proposalSub = (status: string, name: string): string => t(status === 'interrupted' ? 'inbox.interruptedSub' : status === 'failed' ? 'inbox.failedSub' : 'inbox.proposalSub', { project: name })
   const confirmCount = inbox.proposals.length
   const clear = inbox.count === 0

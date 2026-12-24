@@ -2,15 +2,15 @@
 /** Workbench tabs, history and pinned tiles. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  SIMIN_DEFAULT_PINS, SIMIN_MAX_PINS, activateTab, addPin, backTab, closeTab, docTab, forwardTab, initialTabState,
+  HELM_DEFAULT_PINS, HELM_MAX_PINS, activateTab, addPin, backTab, closeTab, docTab, forwardTab, initialTabState,
   isNavigationTab, loadPins, loadSidebar, loadTabs, navigateTab, openHomeTab, parseTab, pruneTabs, replaceActiveTab, savePins, saveSidebar,
   saveTabs,
 } from '../src/client/tabs-state.ts'
-import type { SiminTabKey } from '../src/client/tabs-state.ts'
+import type { HelmTabKey } from '../src/client/tabs-state.ts'
 
 beforeEach(() => { localStorage.clear() })
 
-describe('Simin tab keys', () => {
+describe('HELM tab keys', () => {
   it('parses fixed, project, document and conversation keys', () => {
     expect(parseTab('inbox')).toEqual({ kind: 'inbox' })
     expect(parseTab('project:客服 Agent')).toEqual({ kind: 'project', project: '客服 Agent' })
@@ -22,7 +22,7 @@ describe('Simin tab keys', () => {
   })
 })
 
-describe('Simin tab history', () => {
+describe('HELM tab history', () => {
   it('opens a new tab after the active one and records history', () => {
     let state = activateTab(initialTabState(), 'inbox')
     state = activateTab(state, 'projects')
@@ -54,7 +54,7 @@ describe('Simin tab history', () => {
     expect(state).toMatchObject({ tabs: ['chat:s1', 'inbox'], active: 'chat:s1' })
   })
   it('replaces navigation pages in place for in-page links and keeps history coherent', () => {
-    expect(['home', 'projects', 'inbox', 'project:产品'].every(key => isNavigationTab(key as SiminTabKey))).toBe(true)
+    expect(['home', 'projects', 'inbox', 'project:产品'].every(key => isNavigationTab(key as HelmTabKey))).toBe(true)
     expect(isNavigationTab(docTab('产品', 'PRD.md')) || isNavigationTab('chat:s1')).toBe(false)
     let state = activateTab(initialTabState(), 'projects')
     state = navigateTab(state, 'project:产品')
@@ -99,30 +99,30 @@ describe('Simin tab history', () => {
   })
 })
 
-describe('Simin tab persistence', () => {
+describe('HELM tab persistence', () => {
   it('restores open tabs only when the remember preference is on', () => {
     saveTabs({ tabs: ['home', 'inbox', 'chat:s1'], active: 'inbox', hist: ['home'], fwd: [] })
     expect(loadTabs(true)).toEqual({ tabs: ['home', 'inbox', 'chat:s1'], active: 'inbox', hist: [], fwd: [] })
     expect(loadTabs(false)).toEqual(initialTabState())
   })
   it('drops unknown keys and falls back on corrupt storage', () => {
-    localStorage.setItem('aipm.simin.tabs.v1', JSON.stringify({ tabs: ['journey', 'inbox', 'inbox'], active: 'journey' }))
+    localStorage.setItem('aipm.helm.tabs.v1', JSON.stringify({ tabs: ['journey', 'inbox', 'inbox'], active: 'journey' }))
     expect(loadTabs(true)).toMatchObject({ tabs: ['inbox'], active: 'inbox' })
-    localStorage.setItem('aipm.simin.tabs.v1', '{broken')
+    localStorage.setItem('aipm.helm.tabs.v1', '{broken')
     expect(loadTabs(true)).toEqual(initialTabState())
   })
 })
 
-describe('Simin pins', () => {
+describe('HELM pins', () => {
   it('starts from the default tiles and persists changes', () => {
-    expect(loadPins()).toEqual([...SIMIN_DEFAULT_PINS])
+    expect(loadPins()).toEqual([...HELM_DEFAULT_PINS])
     savePins(['inbox', 'project:A'])
     expect(loadPins()).toEqual(['inbox', 'project:A'])
   })
   it('adds a pin once and refuses beyond the limit', () => {
     expect(addPin(['inbox'], 'inbox').result).toBe('exists')
     expect(addPin(['inbox'], 'memory')).toEqual({ pins: ['inbox', 'memory'], result: 'added' })
-    const full = Array.from({ length: SIMIN_MAX_PINS }, (_, index): SiminTabKey => `project:${index}`)
+    const full = Array.from({ length: HELM_MAX_PINS }, (_, index): HelmTabKey => `project:${index}`)
     expect(addPin(full, 'inbox')).toEqual({ pins: full, result: 'full' })
   })
   it('persists sidebar collapse and expanded folders', () => {

@@ -1,10 +1,10 @@
 /** Navigation stays reachable when the sidebar is collapsed. */
 import { useShell } from './shell-api.ts'
-import { Icon, cx } from './SiminIcons.tsx'
-import { isRequirementsDocument } from './simin-model.ts'
+import { Icon, cx } from './HelmIcons.tsx'
+import { isRequirementsDocument } from './helm-model.ts'
 import { tabInfo } from './tab-info.ts'
 import { parseTab } from './tabs-state.ts'
-import css from './SiminShell.module.css'
+import css from './HelmShell.module.css'
 
 /** Render window controls and the active project breadcrumb. */
 export function TopBar({ onBack, onForward, onToggleSidebar }: { onBack: () => void; onForward: () => void; onToggleSidebar: () => void }) {

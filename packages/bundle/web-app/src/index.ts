@@ -27,9 +27,9 @@ import { scrubbedParentEnv } from '@deepseek-ai/dsh-subprocess'
 import type {} from '@deepseek-ai/cordis-plugin-loader'
 import type {} from '@deepseek-ai/dsh-host-webserver'
 import type {} from '@deepseek-ai/dsh-shell-env'
-import { AIPM_PRODUCT_ROOT, createSiminWorkbench, handleAipmRequest, SIMIN_ROUTES } from './aipm-products.ts'
-import { installSiminMemory } from './simin-memory-agent.ts'
-import { installSiminProposals } from './simin-proposals.ts'
+import { AIPM_PRODUCT_ROOT, createHelmWorkbench, handleAipmRequest, HELM_ROUTES } from './aipm-products.ts'
+import { installHelmMemory } from './helm-memory-agent.ts'
+import { installHelmProposals } from './helm-proposals.ts'
 import { parsePublicUrl } from './public-url.ts'
 
 /** Stable Cordis plugin name. */
@@ -72,7 +72,7 @@ export interface Config {
   projectRoot: string
   /**
    * Personal memory directory holding `me.md`; relative paths resolve from the Host working directory.
-   * Absent or YAML `null` uses `<projectRoot>/.simin/memory`.
+   * Absent or YAML `null` uses `<projectRoot>/.helm/memory`.
    */
   memoryRoot?: string
 }
@@ -267,13 +267,13 @@ export function apply(ctx: Context, config: Config): void {
   // Release dependent rows only after bind-dependent trust has been sampled once.
   ctx.provide(WEB_RUNTIME_SERVICE, runtime)
   // The schema validates a present string; an explicit YAML `null` bypasses the transform and means unset.
-  const workbench = createSiminWorkbench(config.projectRoot, { memoryRoot: config.memoryRoot ?? undefined, llm: () => ctx.get('llm') })
+  const workbench = createHelmWorkbench(config.projectRoot, { memoryRoot: config.memoryRoot ?? undefined, llm: () => ctx.get('llm') })
   workbench.integrations.start()
   ctx.effect(() => () => { workbench.integrations.close() }, 'LZX: stop the workbench scheduler')
-  installSiminProposals(ctx, workbench.proposals, workbench.docs)
-  installSiminMemory(ctx, config.projectRoot, workbench.memory, workbench.settings)
+  installHelmProposals(ctx, workbench.proposals, workbench.docs)
+  installHelmMemory(ctx, config.projectRoot, workbench.memory, workbench.settings)
   ctx.effect(() => () => { workbench.events.close() }, 'LZX: close change streams and the projects watcher')
-  for (const path of SIMIN_ROUTES) {
+  for (const path of HELM_ROUTES) {
     ctx.effect(() => ctx.webServer.register({
       kind: 'exact',
       path,

@@ -1,13 +1,13 @@
 /** One workspace entry, backed by the native conversation and real local activity. */
 import { ChatSlot } from '../ChatHost.tsx'
 import { ComposerControls } from '../ComposerControls.tsx'
-import { briefLine, chatRows, plainName, shortDate } from '../simin-model.ts'
-import { siminExtensions } from '../simin-extensions.tsx'
+import { briefLine, chatRows, plainName, shortDate } from '../helm-model.ts'
+import { helmExtensions } from '../helm-extensions.tsx'
 import { useShell } from '../shell-api.ts'
-import { Icon, Orb, cx } from '../SiminIcons.tsx'
+import { Icon, Orb, cx } from '../HelmIcons.tsx'
 import { docTab } from '../tabs-state.ts'
 import { openRequirements } from '../HelmPanels.tsx'
-import css from '../SiminShell.module.css'
+import css from '../HelmShell.module.css'
 
 /** Whether decorative motion should be skipped. */
 export function prefersLessMotion(reduced: boolean): boolean {
@@ -44,7 +44,7 @@ export function HomePage() {
   const hour = new Date().getHours()
   const greeting = hour < 6 ? 'helm.night' : hour < 12 ? 'morning' : hour < 14 ? 'helm.noon' : hour < 18 ? 'afternoon' : 'helm.evening'
   const homeReady = api.snapshot.home !== null
-  const MemoryNote = siminExtensions.HomeMemoryNote
+  const MemoryNote = helmExtensions.HomeMemoryNote
   const finals = api.snapshot.projects.reduce((count, project) => count + Object.values(project.docs).filter(meta => meta.final).length, 0)
   return <div className={css.home}>
     <div className={css.hero}>

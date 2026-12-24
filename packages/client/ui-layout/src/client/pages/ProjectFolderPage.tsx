@@ -2,29 +2,29 @@
 import { useMemo, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { ComposerControls } from '../ComposerControls.tsx'
-import { SIMIN_RECORD_KINDS, siminRecord } from '../simin-api.ts'
-import type { SiminFile, SiminProject, SiminRecord, SiminRecordKind } from '../simin-api.ts'
-import { chatRows, plainName, projectStage, shortDate, stageKey } from '../simin-model.ts'
-import type { SiminKey } from '../simin-locales.ts'
-import { siminExtensions } from '../simin-extensions.tsx'
+import { HELM_RECORD_KINDS, helmRecord } from '../helm-api.ts'
+import type { HelmFile, HelmProject, HelmRecord, HelmRecordKind } from '../helm-api.ts'
+import { chatRows, plainName, projectStage, shortDate, stageKey } from '../helm-model.ts'
+import type { HelmKey } from '../helm-locales.ts'
+import { helmExtensions } from '../helm-extensions.tsx'
 import { useShell } from '../shell-api.ts'
-import { Icon, cx } from '../SiminIcons.tsx'
-import type { SiminIconName } from '../SiminIcons.tsx'
-import { FolderArt, Tag } from '../SiminWidgets.tsx'
+import { Icon, cx } from '../HelmIcons.tsx'
+import type { HelmIconName } from '../HelmIcons.tsx'
+import { FolderArt, Tag } from '../HelmWidgets.tsx'
 import { fileIcon } from '../tab-info.ts'
 import { docTab } from '../tabs-state.ts'
 import { TodoRow } from './InboxPage.tsx'
-import css from '../SiminShell.module.css'
+import css from '../HelmShell.module.css'
 
-const RECORD_ICONS: Record<SiminRecordKind, SiminIconName> = { decisions: 'scale', evidence: 'flag', reqs: 'kanban', todos: 'list' }
-const RECORD_DEFAULT_STATUS: Record<SiminRecordKind, string> = { decisions: 'pending', evidence: 'kept', reqs: 'idea', todos: 'open' }
-const STATUS_KEYS: Record<string, SiminKey> = {
+const RECORD_ICONS: Record<HelmRecordKind, HelmIconName> = { decisions: 'scale', evidence: 'flag', reqs: 'kanban', todos: 'list' }
+const RECORD_DEFAULT_STATUS: Record<HelmRecordKind, string> = { decisions: 'pending', evidence: 'kept', reqs: 'idea', todos: 'open' }
+const STATUS_KEYS: Record<string, HelmKey> = {
   pending: 'record.status.pending', decided: 'record.status.decided', open: 'record.status.open', done: 'record.status.done',
   idea: 'record.status.idea', planned: 'record.status.planned', kept: 'record.status.kept',
 }
 
 /** The same file card is used in the project overview and the files section. */
-export function PaperCard({ project, file }: { project: SiminProject; file: SiminFile }) {
+export function PaperCard({ project, file }: { project: HelmProject; file: HelmFile }) {
   const api = useShell()
   const { t } = api
   const meta = project.docs[file.name]
@@ -41,15 +41,15 @@ export function PaperCard({ project, file }: { project: SiminProject; file: Simi
 }
 
 /** Edit the project records through the existing confirmed actions. */
-export function RecordList({ project, kind }: { project: SiminProject; kind: SiminRecordKind }) {
+export function RecordList({ project, kind }: { project: HelmProject; kind: HelmRecordKind }) {
   const api = useShell()
   const { t } = api
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const items = project.records[kind]
-  const run = (op: 'add' | 'remove', item: Partial<SiminRecord>, done: SiminKey): void => {
+  const run = (op: 'add' | 'remove', item: Partial<HelmRecord>, done: HelmKey): void => {
     setBusy(true)
-    void siminRecord(op, project.name, kind, item).then(async () => { if (op === 'add') setDraft(''); api.notifyKey(done); await api.refresh() })
+    void helmRecord(op, project.name, kind, item).then(async () => { if (op === 'add') setDraft(''); api.notifyKey(done); await api.refresh() })
       .catch((error: unknown) => { api.notify(api.errorText(error)) }).finally(() => { setBusy(false) })
   }
   const add = (): void => { if (draft.trim() && !busy) run('add', { text: draft.trim(), status: RECORD_DEFAULT_STATUS[kind] }, 'record.added') }
@@ -70,7 +70,7 @@ export function RecordList({ project, kind }: { project: SiminProject; kind: Sim
   </div>
 }
 
-function FolderComposer({ project }: { project: SiminProject }) {
+function FolderComposer({ project }: { project: HelmProject }) {
   const api = useShell()
   const { t } = api
   const [text, setText] = useState('')
@@ -94,17 +94,17 @@ function FolderComposer({ project }: { project: SiminProject }) {
  * @param props - project.
  * @returns the folder page.
  */
-export function ProjectFolderPage({ project }: { project: SiminProject }) {
+export function ProjectFolderPage({ project }: { project: HelmProject }) {
   const api = useShell()
   const { t } = api
-  const [expanded, setExpanded] = useState<SiminRecordKind | null>(null)
+  const [expanded, setExpanded] = useState<HelmRecordKind | null>(null)
   const threads = useMemo(() => chatRows(api.sessions, api.snapshot).filter(row => row.project === project.name)
     .sort((a, b) => Number(b.role === 'main') - Number(a.role === 'main')), [api.sessions, api.snapshot, project.name])
   const stage = projectStage(project)
   const finals = Object.values(project.docs).filter(meta => meta.final).length
-  const Strip = siminExtensions.StageStrip
-  const MemoryCard = siminExtensions.ProjectMemoryCard
-  const count = (kind: SiminRecordKind): number => kind === 'todos' ? project.records.todos.filter(item => item.status !== 'done').length : project.records[kind].length
+  const Strip = helmExtensions.StageStrip
+  const MemoryCard = helmExtensions.ProjectMemoryCard
+  const count = (kind: HelmRecordKind): number => kind === 'todos' ? project.records.todos.filter(item => item.status !== 'done').length : project.records[kind].length
   const pendingDecisions = project.records.decisions.filter(item => item.status === 'pending').length
   return <div className={css.proj}>
     <div className={css.projHead}>
@@ -131,7 +131,7 @@ export function ProjectFolderPage({ project }: { project: SiminProject }) {
       <button type="button" className={cx(css.paperCard, css.paperAdd)} onClick={() => { api.begin({ kind: 'newDoc', project: project.name }) }}><Icon name="plus" size={18} /><span>{t('newDoc')}</span></button>
     </div>
     <div className={css.sectionTitle}><Icon name="list" size={14} /><span>{t('folder.records')}</span><span className={css.faint}>{t('folder.recordsHint')}</span></div>
-    <div className={css.recs}>{SIMIN_RECORD_KINDS.map(kind => <button key={kind} type="button" className={cx(css.rec, expanded === kind && css.recOn)} aria-expanded={expanded === kind} onClick={() => { setExpanded(expanded === kind ? null : kind) }}>
+    <div className={css.recs}>{HELM_RECORD_KINDS.map(kind => <button key={kind} type="button" className={cx(css.rec, expanded === kind && css.recOn)} aria-expanded={expanded === kind} onClick={() => { setExpanded(expanded === kind ? null : kind) }}>
       <span className={css.pic}><Icon name={RECORD_ICONS[kind]} size={14} /></span>
       <span><b>{t(`record.${kind}`)} <span className={css.mono}>{count(kind)}</span></b><small>{kind === 'decisions' && pendingDecisions > 0 ? t('record.pendingCount', { count: pendingDecisions }) : kind === 'todos' ? t('record.open') : t('record.items')}</small></span>
     </button>)}</div>

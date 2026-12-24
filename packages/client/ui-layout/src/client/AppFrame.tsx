@@ -1,5 +1,5 @@
 /**
- * Root frame. SiminShell owns the home and project layout; this frame keeps
+ * Root frame. HelmShell owns the home and project layout; this frame keeps
  * the viewport measure, overlays, and the existing conversation slot.
  */
 import { useLayoutEffect, useMemo, useRef } from 'react'
@@ -7,7 +7,7 @@ import type {
   PropsLocale, PropsRenderSlots, PropsRuntime, PropsStore,
 } from '@deepseek-ai/dsh-client-ui-slots'
 import { DocumentTitle } from './DocumentTitle.tsx'
-import { SiminShell } from './SiminShell.tsx'
+import { HelmShell } from './HelmShell.tsx'
 import { RIGHTBAR_DEFAULT_RATIO } from './columns.ts'
 import type { createLayoutStore } from './stores.ts'
 import css from './AppFrame.module.css'
@@ -25,7 +25,7 @@ function MainPanel({ usePanelInfo, renderSlot }: Pick<PropsRuntime<'root'>, 'use
   return renderSlot('main', {}, { entryKey: panelId ?? 'conversation' })
 }
 
-/** The LZX frame: project home and the existing conversation live in SiminShell. */
+/** The LZX frame: project home and the existing conversation live in HelmShell. */
 export function AppFrame({
   useStore,
   useSessions,
@@ -83,7 +83,7 @@ export function AppFrame({
         useSessions={useSessions}
         usePanelInfo={usePanelInfo}
       />
-      <SiminShell chat={main} t={t} useSessions={useSessions} nativeSettings={renderSlot('sidebar', { collapsed: false, width: 220 })} />
+      <HelmShell chat={main} t={t} useSessions={useSessions} nativeSettings={renderSlot('sidebar', { collapsed: false, width: 220 })} />
       <div className={css.bottomRow} data-shell-bottom>
         {renderSlot('shell.bottom', {})}
       </div>

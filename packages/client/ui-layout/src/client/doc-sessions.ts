@@ -2,7 +2,7 @@
  * The topic conversation of each document tab, remembered in localStorage by
  * project workspace path and file name so later opens reuse it.
  */
-const KEY = 'aipm.simin.docSessions.v1'
+const KEY = 'aipm.helm.docSessions.v1'
 
 function load(): Record<string, string> {
   try {

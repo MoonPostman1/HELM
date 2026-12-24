@@ -29,12 +29,12 @@ function quote(value: string): string { return `'${value.replaceAll("'", "'\\''"
  */
 export function prepareDevelopmentApp(options: DevelopmentAppOptions): string {
   const source = dirname(dirname(dirname(options.electron)))
-  const product = options.helmIcon ? 'HELM' : 'Prism'
+  const product = 'HELM'
   const bundle = join(options.directory, product + '.app')
   const executable = join(bundle, 'Contents', 'MacOS', 'AIPM')
   const stamp = join(bundle, 'Contents', 'Resources', 'dsh-development.json')
   const launcher = developmentLauncher(options, bundle)
-  const icon = options.helmIcon ?? join(options.appRoot, 'resources', 'prism.icns')
+  const icon = options.helmIcon ?? join(options.appRoot, '../../HELM/HELM.icns')
   const iconHash = createHash('sha256').update(readFileSync(icon)).digest('hex')
   const identity = JSON.stringify({ ...options, launcher, iconHash, plist: readFileSync(join(source, 'Contents', 'Info.plist'), 'utf8') })
   if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== identity) {
@@ -71,7 +71,7 @@ export function developmentLauncher(options: DevelopmentAppOptions, bundle: stri
   const environment = {
     DSH_HOME: options.home,
     DSH_DESKTOP_DEV_APP: '1',
-    SIMIN_MEMORY_DIR: options.memoryDir,
+    HELM_MEMORY_DIR: options.memoryDir,
     DSH_DESKTOP_HOST_INSPECT_PORT: String(options.hostPort),
     DSH_DESKTOP_OPEN_DEVTOOLS: options.openDevtools,
     ELECTRON_ENABLE_LOGGING: '1',

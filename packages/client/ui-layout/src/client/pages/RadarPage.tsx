@@ -1,11 +1,11 @@
 /** Pull only approved public sources. Explicit saves place a citation in an existing project. */
 import { useEffect, useState } from 'react'
-import { siminRecord } from '../simin-api.ts'
-import { PageHead, Tag } from '../SiminWidgets.tsx'
+import { helmRecord } from '../helm-api.ts'
+import { PageHead, Tag } from '../HelmWidgets.tsx'
 import { useShell } from '../shell-api.ts'
 import { command, problem, ProjectChoice, useDiscuss } from './WorkTools.tsx'
 import type { IntegrationState } from './WorkTools.tsx'
-import css from '../SiminShell.module.css'
+import css from '../HelmShell.module.css'
 import ui from './WorkTools.module.css'
 
 const feeds = [['qbit', '量子位'], ['huggingface', 'Hugging Face'], ['openai', 'OpenAI']] as const
@@ -55,7 +55,7 @@ export function RadarPage() {
     setBusy(true)
     setError('')
     try {
-      await siminRecord('add', scope.name, 'evidence', { text: item.source + ' · ' + item.title, source: item.url })
+      await helmRecord('add', scope.name, 'evidence', { text: item.source + ' · ' + item.title, source: item.url })
       await api.refresh()
       api.notifyKey('record.added')
     } catch (cause) { setError(problem(t, cause)) }

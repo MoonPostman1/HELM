@@ -1,11 +1,11 @@
 /** Shared workbench actions. Drafting never submits content to the model. */
 import { useState } from 'react'
-import { siminRequest } from '../simin-api.ts'
+import { helmRequest } from '../helm-api.ts'
 import { useShell } from '../shell-api.ts'
-import type { SiminKey } from '../simin-locales.ts'
-import type { SiminTranslate } from '../simin-model.ts'
+import type { HelmKey } from '../helm-locales.ts'
+import type { HelmTranslate } from '../helm-model.ts'
 import { docTab } from '../tabs-state.ts'
-import css from '../SiminShell.module.css'
+import css from '../HelmShell.module.css'
 import ui from './WorkTools.module.css'
 
 export type Job = 'morning' | 'radar' | 'minutes' | 'weekly' | 'changes'
@@ -18,12 +18,12 @@ export interface IntegrationState {
   news: { title: string; source: string; url: string; at: number }[]
 }
 export async function command<T>(op: string, args: Record<string, unknown> = {}, signal?: AbortSignal): Promise<T> {
-  return await siminRequest('/aipm/integrations', { ...args, op }, signal) as T
+  return await helmRequest('/aipm/integrations', { ...args, op }, signal) as T
 }
-export function problem(t: SiminTranslate, cause: unknown): string {
+export function problem(t: HelmTranslate, cause: unknown): string {
   const key = cause instanceof Error ? cause.message : String(cause)
   if (key === 'conflict' || key === 'duplicate') return t('kit.conflict')
-  if (['larkFailed', 'larkLogin', 'larkScope', 'larkPolicy', 'noLark', 'jobBusy', 'invalidData', 'sourcesDown'].includes(key)) return t(('kit.err.' + key) as SiminKey)
+  if (['larkFailed', 'larkLogin', 'larkScope', 'larkPolicy', 'noLark', 'jobBusy', 'invalidData', 'sourcesDown'].includes(key)) return t(('kit.err.' + key) as HelmKey)
   return t('kit.alert')
 }
 export function ProjectChoice({ project, change, all = false, disabled = false }: {
@@ -62,7 +62,7 @@ export function DraftActions({ project, title, value, prompt, meeting = false }:
     setBusy(true)
     setError('')
     try {
-      await siminRequest('/aipm/mutate', { op: 'save', project, file, markdown: value, version: null })
+      await helmRequest('/aipm/mutate', { op: 'save', project, file, markdown: value, version: null })
       await api.refresh()
       api.open(docTab(project, file))
       api.notifyKey('kit.saved')

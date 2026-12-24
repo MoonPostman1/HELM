@@ -1,4 +1,4 @@
-/** Reuse Prism's workspace runtime and macOS bundle directly in this checkout. */
+/** Reuse the HELM workspace runtime and macOS bundle directly in this checkout. */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -14,8 +14,8 @@ const bundle = join(root, 'HELM.app')
 const development = join(appRoot, '.desktop-build/development')
 const require = createRequire(join(appRoot, 'package.json'))
 const target = resolveDesktopBuildTarget()
-const data = join(root, '.simin-local/data')
-if (target !== 'mac-arm64' || process.env.SIMIN_DATA_DIR !== data ||
+const data = join(root, '.helm-local/data')
+if (target !== 'mac-arm64' || process.env.HELM_DATA_DIR !== data ||
     developmentRuntimeDirectory() !== process.env.DSH_DESKTOP_PRIMARY_RUNTIME_DIR) {
   throw new Error('请在本机项目目录加载 HELM/env.zsh 后再运行。')
 }

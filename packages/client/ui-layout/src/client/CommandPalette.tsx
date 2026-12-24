@@ -1,23 +1,23 @@
 /** ⌘K palette over pages, projects, documents (with full-text matches) and conversations. */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MenuSurface, Modal } from '@deepseek-ai/dsh-client-ui-primitives'
-import { siminSearchDocuments } from './simin-api.ts'
-import type { SiminConversationHit } from './simin-api.ts'
-import { chatRows, plainName } from './simin-model.ts'
-import { SIMIN_SEARCH_EVENT, SIMIN_SEARCH_RESULTS_EVENT } from './simin-state.ts'
+import { helmSearchDocuments } from './helm-api.ts'
+import type { HelmConversationHit } from './helm-api.ts'
+import { chatRows, plainName } from './helm-model.ts'
+import { HELM_SEARCH_EVENT, HELM_SEARCH_RESULTS_EVENT } from './helm-state.ts'
 import { openApiSettings } from './HelmPanels.tsx'
 import type { HelmPanel } from './shell-api.ts'
 import { useShell } from './shell-api.ts'
-import { Icon, cx } from './SiminIcons.tsx'
-import type { SiminIconName } from './SiminIcons.tsx'
+import { Icon, cx } from './HelmIcons.tsx'
+import type { HelmIconName } from './HelmIcons.tsx'
 import { fileIcon, tabInfo } from './tab-info.ts'
-import { SIMIN_FIXED_KEYS, docTab } from './tabs-state.ts'
-import type { SiminTabKey } from './tabs-state.ts'
-import css from './SiminShell.module.css'
+import { HELM_FIXED_KEYS, docTab } from './tabs-state.ts'
+import type { HelmTabKey } from './tabs-state.ts'
+import css from './HelmShell.module.css'
 
 /** One palette result. */
-type PaletteItem = { key: string; group: string; label: string; hint: string; icon: SiminIconName } &
-  ({ tab: SiminTabKey } | { action: HelmPanel | 'api' | 'idea' })
+type PaletteItem = { key: string; group: string; label: string; hint: string; icon: HelmIconName } &
+  ({ tab: HelmTabKey } | { action: HelmPanel | 'api' | 'idea' })
 
 const actions = [
   ['tools', 'helm.all', 'grid'], ['write', 'helm.write', 'edit'], ['task', 'helm.task', 'code'],
@@ -39,7 +39,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState(0)
   const [docHits, setDocHits] = useState<Set<string> | null>(null)
-  const [chatHits, setChatHits] = useState<SiminConversationHit[]>([])
+  const [chatHits, setChatHits] = useState<HelmConversationHit[]>([])
   const [searchError, setSearchError] = useState(false)
   const list = useRef<HTMLDivElement | null>(null)
   const phrase = query.trim().toLowerCase()
@@ -53,16 +53,16 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       const detail: unknown = event instanceof CustomEvent ? event.detail : undefined
       if (typeof detail !== 'object' || detail === null || !('id' in detail) || detail.id !== id) return
       if ('error' in detail && detail.error === true) setSearchError(true)
-      if ('items' in detail && Array.isArray(detail.items)) setChatHits(detail.items.filter((item: unknown): item is SiminConversationHit => typeof item === 'object' && item !== null && 'sessionId' in item && typeof item.sessionId === 'string' && 'title' in item && typeof item.title === 'string'))
+      if ('items' in detail && Array.isArray(detail.items)) setChatHits(detail.items.filter((item: unknown): item is HelmConversationHit => typeof item === 'object' && item !== null && 'sessionId' in item && typeof item.sessionId === 'string' && 'title' in item && typeof item.title === 'string'))
     }
-    window.addEventListener(SIMIN_SEARCH_RESULTS_EVENT, answer)
+    window.addEventListener(HELM_SEARCH_RESULTS_EVENT, answer)
     const timer = window.setTimeout(() => {
-      window.dispatchEvent(new CustomEvent(SIMIN_SEARCH_EVENT, { detail: { id, query: phrase } }))
-      siminSearchDocuments(phrase, controller.signal)
+      window.dispatchEvent(new CustomEvent(HELM_SEARCH_EVENT, { detail: { id, query: phrase } }))
+      helmSearchDocuments(phrase, controller.signal)
         .then((hits) => { if (!controller.signal.aborted) setDocHits(new Set(hits.map(hit => `${hit.project}/${hit.file}`))) })
         .catch((error: unknown) => { if (!controller.signal.aborted) { void error; setDocHits(new Set()) } })
     }, SEARCH_DELAY)
-    return () => { window.clearTimeout(timer); controller.abort(); window.removeEventListener(SIMIN_SEARCH_RESULTS_EVENT, answer) }
+    return () => { window.clearTimeout(timer); controller.abort(); window.removeEventListener(HELM_SEARCH_RESULTS_EVENT, answer) }
   }, [open, phrase])
   const items = useMemo((): PaletteItem[] => {
     const matches = (text: string): boolean => phrase === '' || text.toLowerCase().includes(phrase)
@@ -70,7 +70,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       const label = t(name)
       return matches(label) ? [{ key: `action:${action}`, action, label, hint: '', group: t('palette.pages'), icon }] : []
     })
-    const pages = SIMIN_FIXED_KEYS.flatMap((key) => {
+    const pages = HELM_FIXED_KEYS.flatMap((key) => {
       const info = tabInfo(key, snapshot, sessions, t)
       if (info === null) return []
       const alias = key === 'home' || key === 'projects' || key === 'inbox' ? t(`helm.${key}`)

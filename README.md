@@ -105,7 +105,7 @@ open ./HELM.app
 
 只想整理一段文字时，在工作台点「整理会议」，粘贴记录即可。
 
-要读取飞书数据，先安装 `lark-cli`，在 `.simin-local/data/feishu/` 初始化自己的飞书应用配置。双击仓库中的[飞书只读授权助手](HELM/辅助工具/飞书只读授权.command)，在授权页核对账号和权限。回到「整理会议」点「检查授权」，然后选择「读取日历」或「读取妙记」。
+要读取飞书数据，先安装 `lark-cli`，在 `.helm-local/data/feishu/` 初始化自己的飞书应用配置。双击仓库中的[飞书只读授权助手](HELM/辅助工具/飞书只读授权.command)，在授权页核对账号和权限。回到「整理会议」点「检查授权」，然后选择「读取日历」或「读取妙记」。
 
 如果飞书提示没有应用使用权限，请让管理员核对应用的可用范围。导入妙记还需要当前账号有权查看对应的记录。
 
@@ -186,17 +186,17 @@ open ./HELM.app
 | 内容 | 默认位置 |
 | --- | --- |
 | 项目文档、决策和版本记录 | `projects/` |
-| 会话和模型配置 | `.simin-local/data/home/` |
-| 记忆 | `.simin-local/data/memory/` |
-| 飞书配置 | `.simin-local/data/feishu/` |
+| 会话和模型配置 | `.helm-local/data/home/` |
+| 记忆 | `.helm-local/data/memory/` |
+| 飞书配置 | `.helm-local/data/feishu/` |
 
-备份时先退出 HELM，完整复制 `projects/` 和 `.simin-local/data/`，包括隐藏文件。两个目录已列入 [Git 忽略规则](.gitignore)。备份可能包含凭据和私人资料，请勿公开上传。
+备份时先退出 HELM，完整复制 `projects/` 和 `.helm-local/data/`，包括隐藏文件。两个目录已列入 [Git 忽略规则](.gitignore)。备份可能包含凭据和私人资料，请勿公开上传。
 
 <a id="credits-and-license"></a> <a id="开发与许可"></a>
 
 ## 许可与致谢
 
-HELM 基于 [Simin Lab](https://github.com/chusimin/Simin-Lab) 和 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 开发，沿用 [MIT 许可证](LICENSE) 并保留上游版权声明。依赖与素材的许可见[第三方声明](THIRD_PARTY_NOTICES.md)。
+HELM 使用 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)，沿用 [MIT 许可证](LICENSE) 并保留上游版权声明。依赖与素材的许可见[第三方声明](THIRD_PARTY_NOTICES.md)。
 
 <a id="development"></a>
 

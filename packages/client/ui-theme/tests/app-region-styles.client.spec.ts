@@ -67,13 +67,13 @@ interface ChromeRow {
 
 const CHROME_ROWS: readonly ChromeRow[] = [
   {
-    file: 'client/ui-layout/src/client/SiminShell.module.css',
+    file: 'client/ui-layout/src/client/HelmShell.module.css',
     selector: '.sideTop',
     markup: 'client/ui-layout/src/client/Sidebar.tsx',
     height: ['height', '62px'],
   },
   {
-    file: 'client/ui-layout/src/client/SiminShell.module.css',
+    file: 'client/ui-layout/src/client/HelmShell.module.css',
     selector: '.top',
     markup: 'client/ui-layout/src/client/TopBar.tsx',
     height: ['height', '55px'],

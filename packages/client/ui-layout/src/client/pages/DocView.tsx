@@ -10,23 +10,23 @@ import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import { MarkdownLayoutProvider, Modal, SegmentedControl, type MarkdownLayout } from '@deepseek-ai/dsh-client-ui-primitives'
 import { ChatSlot } from '../ChatHost.tsx'
 import { ComposerControls } from '../ComposerControls.tsx'
-import { siminDecidePayload, siminInlineDiff, siminMergeRevision, siminRevisionHunks, siminRevisionParts } from '../doc-revisions.ts'
-import type { SiminHunkDecision, SiminHunkDecisions, SiminRevisionHunk, SiminRevisionPart } from '../doc-revisions.ts'
+import { helmDecidePayload, helmInlineDiff, helmMergeRevision, helmRevisionHunks, helmRevisionParts } from '../doc-revisions.ts'
+import type { HelmHunkDecision, HelmHunkDecisions, HelmRevisionHunk, HelmRevisionPart } from '../doc-revisions.ts'
 import { rememberDocSession, rememberedDocSession, takeDocDraft } from '../doc-sessions.ts'
 import {
-  siminDecide, siminDocument, siminFileKind, siminFinalize, siminRawUrl, siminSaveDocument, siminVersion, siminVersions,
-} from '../simin-api.ts'
-import type { SiminDocVersion, SiminDocument, SiminProject, SiminProposal } from '../simin-api.ts'
-import { openProposalsFor, plainName, sessionRow, shortDate } from '../simin-model.ts'
+  helmDecide, helmDocument, helmFileKind, helmFinalize, helmRawUrl, helmSaveDocument, helmVersion, helmVersions,
+} from '../helm-api.ts'
+import type { HelmDocVersion, HelmDocument, HelmProject, HelmProposal } from '../helm-api.ts'
+import { openProposalsFor, plainName, sessionRow, shortDate } from '../helm-model.ts'
 import { useShell } from '../shell-api.ts'
-import type { SiminShellApi } from '../shell-api.ts'
-import { Icon, Orb, cx } from '../SiminIcons.tsx'
-import type { SiminIconName } from '../SiminIcons.tsx'
-import type { SiminKey } from '../simin-locales.ts'
-import { PopoverMenu, Reading, Tag } from '../SiminWidgets.tsx'
+import type { HelmShellApi } from '../shell-api.ts'
+import { Icon, Orb, cx } from '../HelmIcons.tsx'
+import type { HelmIconName } from '../HelmIcons.tsx'
+import type { HelmKey } from '../helm-locales.ts'
+import { PopoverMenu, Reading, Tag } from '../HelmWidgets.tsx'
 import { fileIcon } from '../tab-info.ts'
 import { docTab } from '../tabs-state.ts'
-import shell from '../SiminShell.module.css'
+import shell from '../HelmShell.module.css'
 import css from './DocView.module.css'
 
 const FLASH_MS = 1600
@@ -37,7 +37,7 @@ const DOC_SUGGESTIONS = [
   ['doc.suggestReview', 'doc.suggestReviewDraft', 'shield'],
   ['doc.suggestStructure', 'doc.suggestStructureDraft', 'list'],
   ['doc.suggestConcise', 'doc.suggestConciseDraft', 'spark'],
-] as const satisfies readonly (readonly [SiminKey, SiminKey, SiminIconName])[]
+] as const satisfies readonly (readonly [HelmKey, HelmKey, HelmIconName])[]
 
 /**
  * Whether a file is a PRD, which gets the 评审 tab and a finalization confirmation.
@@ -56,7 +56,7 @@ interface DocChat {
 }
 
 // Opens the document's remembered conversation, or a new topic conversation with the opening draft.
-function useDocChat(api: SiminShellApi, project: SiminProject, file: string, opening: string): DocChat {
+function useDocChat(api: HelmShellApi, project: HelmProject, file: string, opening: string): DocChat {
   const [sessionId, setSessionId] = useState<string | undefined>(undefined)
   const [attempt, setAttempt] = useState(0)
   const path = project.path
@@ -100,15 +100,15 @@ function useDocChat(api: SiminShellApi, project: SiminProject, file: string, ope
 }
 
 // Reads a document and its content token, again whenever the file changes on disk.
-interface DocumentState { document: SiminDocument | null; failed: boolean; reload: () => void }
+interface DocumentState { document: HelmDocument | null; failed: boolean; reload: () => void }
 function useDocument(project: string, file: string, modifiedAt: number, enabled: boolean): DocumentState {
-  const [document, setDocument] = useState<SiminDocument | null>(null)
+  const [document, setDocument] = useState<HelmDocument | null>(null)
   const [failed, setFailed] = useState(false)
   const [nonce, setNonce] = useState(0)
   useEffect(() => {
     if (!enabled) { setDocument(null); return }
     const controller = new AbortController()
-    siminDocument(project, file, controller.signal)
+    helmDocument(project, file, controller.signal)
       .then((next) => { if (!controller.signal.aborted) { setDocument(next); setFailed(false) } })
       .catch((error: unknown) => { if (!controller.signal.aborted) { void error /* shown as the read failure notice */; setFailed(true) } })
     return () => { controller.abort() }
@@ -130,18 +130,18 @@ function Lines({ lines }: { lines: readonly string[] }) {
 }
 
 function HunkView({ hunk, decision, isNew, flash, busy, onDecide }: {
-  hunk: SiminRevisionHunk
-  decision: SiminHunkDecision | undefined
+  hunk: HelmRevisionHunk
+  decision: HelmHunkDecision | undefined
   isNew: boolean
   flash: boolean
   busy: boolean
-  onDecide: (decision: SiminHunkDecision | undefined) => void
+  onDecide: (decision: HelmHunkDecision | undefined) => void
 }) {
   const { t } = useShell()
   const removed = hunk.removed.join('\n')
   const added = hunk.added.join('\n')
   const edited = hunk.removed.length > 0 && hunk.added.length > 0
-  const inline = useMemo(() => edited ? siminInlineDiff(removed, added) : null, [edited, removed, added])
+  const inline = useMemo(() => edited ? helmInlineDiff(removed, added) : null, [edited, removed, added])
   if (decision !== undefined) {
     return <div className={cx(css.chg, css.chgDecided)} data-hunk={hunk.id}>
       <Lines lines={decision === 'accept' ? hunk.added : hunk.removed} />
@@ -168,12 +168,12 @@ function HunkView({ hunk, decision, isNew, flash, busy, onDecide }: {
 }
 
 function RevisionBody({ parts, decisions, isNew, flashId, busy, onDecide }: {
-  parts: readonly SiminRevisionPart[]
-  decisions: SiminHunkDecisions
+  parts: readonly HelmRevisionPart[]
+  decisions: HelmHunkDecisions
   isNew: boolean
   flashId: number | null
   busy: boolean
-  onDecide: (id: number, decision: SiminHunkDecision | undefined) => void
+  onDecide: (id: number, decision: HelmHunkDecision | undefined) => void
 }) {
   return <div className={css.revision}>{parts.map((part, index) => part.kind === 'same'
     ? <Lines key={`s${index}`} lines={part.lines} />
@@ -189,12 +189,12 @@ function emptyBody(text: string, file: string): boolean {
 }
 
 interface Draft {
-  base: SiminDocument | null
+  base: HelmDocument | null
   text: string
   editing: boolean
 }
 
-function draftText(base: SiminDocument | null, file: string, reply: string): string {
+function draftText(base: HelmDocument | null, file: string, reply: string): string {
   if (base && !emptyBody(base.markdown, file)) return base.markdown + '\n\n' + reply
   if (!/\.md$/iu.test(file)) return reply
   const heading = base?.markdown.trim().match(/^#[ \t]+[^\r\n]+/u)?.[0]
@@ -203,9 +203,9 @@ function draftText(base: SiminDocument | null, file: string, reply: string): str
 }
 
 function DocumentPane({ project, file, proposals, exists, chat }: {
-  project: SiminProject
+  project: HelmProject
   file: string
-  proposals: readonly SiminProposal[]
+  proposals: readonly HelmProposal[]
   exists: boolean
   chat: DocChat
 }) {
@@ -216,17 +216,17 @@ function DocumentPane({ project, file, proposals, exists, chat }: {
   const { document, failed, reload } = useDocument(project.name, file, entry?.modifiedAt ?? 0, exists)
   const active = proposals[0]
   const older = proposals.slice(1)
-  const parts = useMemo(() => active === undefined ? [] : siminRevisionParts(active.before, active.after), [active])
-  const hunks = useMemo(() => siminRevisionHunks(parts), [parts])
-  const [decisions, setDecisions] = useState<SiminHunkDecisions>({})
+  const parts = useMemo(() => active === undefined ? [] : helmRevisionParts(active.before, active.after), [active])
+  const hunks = useMemo(() => helmRevisionHunks(parts), [parts])
+  const [decisions, setDecisions] = useState<HelmHunkDecisions>({})
   const [busy, setBusy] = useState(false)
   const [conflict, setConflict] = useState(false)
   const [flashId, setFlashId] = useState<number | null>(null)
   const [justFinal, setJustFinal] = useState<string | null>(null)
   const [confirmPrd, setConfirmPrd] = useState(false)
-  const [versions, setVersions] = useState<SiminDocVersion[]>([])
+  const [versions, setVersions] = useState<HelmDocVersion[]>([])
   const [viewing, setViewing] = useState<{ ver: string; markdown: string } | null>(null)
-  const [editing, setEditing] = useState<{ base: SiminDocument; text: string } | null>(null)
+  const [editing, setEditing] = useState<{ base: HelmDocument; text: string } | null>(null)
   const scroller = useRef<HTMLDivElement | null>(null)
   const isNew = active?.before === null
   const stale = active !== undefined && (active.before === null ? exists : document !== null && active.version !== document.version)
@@ -262,7 +262,7 @@ function DocumentPane({ project, file, proposals, exists, chat }: {
     if (!preview || busy || changed || readOnly || revising || !preview.text.trim()) return
     setBusy(true)
     try {
-      await siminSaveDocument(project.name, file, draftText(preview.base, file, preview.text), preview.base?.version ?? null)
+      await helmSaveDocument(project.name, file, draftText(preview.base, file, preview.text), preview.base?.version ?? null)
       setPreview(null)
       setJustFinal(null)
       api.notify(t('doc.previewSaved'))
@@ -295,7 +295,7 @@ function DocumentPane({ project, file, proposals, exists, chat }: {
   useEffect(() => {
     if (metaVer === null) { setVersions([]); return }
     const controller = new AbortController()
-    siminVersions(project.name, file, controller.signal)
+    helmVersions(project.name, file, controller.signal)
       .then((rows) => { if (!controller.signal.aborted) setVersions(rows) })
       .catch((error: unknown) => { void error /* the menu lists nothing until versions can be read */ })
     return () => { controller.abort() }
@@ -304,7 +304,7 @@ function DocumentPane({ project, file, proposals, exists, chat }: {
   const submit = async (payload: { id: string; allow: boolean; merged?: string }, accepted: number): Promise<void> => {
     setBusy(true)
     try {
-      await siminDecide(payload)
+      await helmDecide(payload)
       if (payload.allow) {
         if (localText !== null) setRetained(localText)
         setPreview(null)
@@ -322,26 +322,26 @@ function DocumentPane({ project, file, proposals, exists, chat }: {
       await api.refresh()
     }
   }
-  const settle = (next: SiminHunkDecisions): void => {
+  const settle = (next: HelmHunkDecisions): void => {
     setDecisions(next)
     if (active === undefined || busy || !hunks.every(hunk => next[hunk.id] !== undefined)) return
-    void submit(siminDecidePayload(active.id, parts, next), hunks.filter(hunk => next[hunk.id] === 'accept').length)
+    void submit(helmDecidePayload(active.id, parts, next), hunks.filter(hunk => next[hunk.id] === 'accept').length)
   }
-  const decideHunk = (id: number, decision: SiminHunkDecision | undefined): void => {
-    const next: Record<number, SiminHunkDecision> = Object.fromEntries(Object.entries(decisions).filter(([key]) => Number(key) !== id))
+  const decideHunk = (id: number, decision: HelmHunkDecision | undefined): void => {
+    const next: Record<number, HelmHunkDecision> = Object.fromEntries(Object.entries(decisions).filter(([key]) => Number(key) !== id))
     if (decision !== undefined) next[id] = decision
     settle(next)
   }
-  const decideAll = (decision: SiminHunkDecision): void => {
+  const decideAll = (decision: HelmHunkDecision): void => {
     if (active === undefined || busy) return
     if (hunks.length === 0) { void submit({ id: active.id, allow: decision === 'accept' }, 0); return }
-    const next: Record<number, SiminHunkDecision> = { ...decisions }
+    const next: Record<number, HelmHunkDecision> = { ...decisions }
     for (const hunk of hunks) next[hunk.id] ??= decision
     settle(next)
   }
   const rejectOlder = async (): Promise<void> => {
     setBusy(true)
-    try { for (const item of older) await siminDecide({ id: item.id, allow: false }) }
+    try { for (const item of older) await helmDecide({ id: item.id, allow: false }) }
     catch (error: unknown) { api.notify(api.errorText(error)) }
     finally { setBusy(false); await api.refresh() }
   }
@@ -349,10 +349,10 @@ function DocumentPane({ project, file, proposals, exists, chat }: {
   // Own editing saves on toggle, ⌘S and when the tab unmounts.
   const editingRef = useRef(editing)
   editingRef.current = editing
-  const saveEdit = useCallback(async (state: { base: SiminDocument; text: string }, quiet: boolean): Promise<boolean> => {
+  const saveEdit = useCallback(async (state: { base: HelmDocument; text: string }, quiet: boolean): Promise<boolean> => {
     if (state.text === state.base.markdown) return true
     try {
-      await siminSaveDocument(project.name, file, state.text, state.base.version)
+      await helmSaveDocument(project.name, file, state.text, state.base.version)
       if (!quiet) api.notify(t('doc.editSaved'))
       return true
     } catch (error: unknown) { api.notify(api.errorText(error)); return false }
@@ -384,7 +384,7 @@ function DocumentPane({ project, file, proposals, exists, chat }: {
       const state = editing
       void saveEdit(state, false).then(async (saved) => {
         if (!saved) return
-        const fresh = await siminDocument(project.name, file)
+        const fresh = await helmDocument(project.name, file)
         setEditing(current => current === null ? null : { base: fresh, text: current.text })
         await api.refresh()
       }).catch((error: unknown) => { api.notify(api.errorText(error)) })
@@ -402,8 +402,8 @@ function DocumentPane({ project, file, proposals, exists, chat }: {
     try {
       if (editing !== null && !await saveEdit(editing, true)) return
       setEditing(null)
-      const current = await siminDocument(project.name, file)
-      const ver = await siminFinalize(project.name, file, current.version)
+      const current = await helmDocument(project.name, file)
+      const ver = await helmFinalize(project.name, file, current.version)
       setJustFinal(ver)
       api.notify(t('doc.finalized', { ver }))
       if (api.snapshot.settings.memorySuggest) {
@@ -415,7 +415,7 @@ function DocumentPane({ project, file, proposals, exists, chat }: {
   }
   const openVersion = (ver: string): void => {
     if (editing || busy || revising) { api.notify(t('doc.previewBlocked')); return }
-    siminVersion(project.name, file, ver)
+    helmVersion(project.name, file, ver)
       .then((markdown) => { setEditing(null); setViewing({ ver, markdown }) })
       .catch((error: unknown) => { api.notify(api.errorText(error)) })
   }
@@ -446,7 +446,7 @@ function DocumentPane({ project, file, proposals, exists, chat }: {
       return <article className={shell.reader}>
         {(conflict || stale) && <p className={css.warn} role="alert">{t(conflict ? 'doc.conflict' : 'doc.stale')}</p>}
         {older.length > 0 && <p className={css.older}><span>{t('doc.older', { count: older.length })}</span><button type="button" className={shell.btnGhost} disabled={busy} onClick={() => { void rejectOlder() }}>{t('doc.rejectOthers')}</button></p>}
-        {formatted ? <Reading text={siminMergeRevision(parts, Object.fromEntries(hunks.map(hunk => [hunk.id, decisions[hunk.id] ?? 'accept'])))} t={t} />
+        {formatted ? <Reading text={helmMergeRevision(parts, Object.fromEntries(hunks.map(hunk => [hunk.id, decisions[hunk.id] ?? 'accept'])))} t={t} />
           : <RevisionBody parts={parts} decisions={decisions} isNew={isNew} flashId={flashId} busy={busy || stale} onDecide={decideHunk} />}
       </article>
     }
@@ -524,11 +524,11 @@ function DocumentPane({ project, file, proposals, exists, chat }: {
   </Workspace>
 }
 
-function RawPane({ project, file, chat }: { project: SiminProject; file: string; chat: DocChat }) {
+function RawPane({ project, file, chat }: { project: HelmProject; file: string; chat: DocChat }) {
   const { t } = useShell()
   const [mode, setMode] = useState<Mode>('split')
-  const kind = project.files.find(item => item.name === file)?.kind ?? siminFileKind(file)
-  const raw = siminRawUrl(project.name, file)
+  const kind = project.files.find(item => item.name === file)?.kind ?? helmFileKind(file)
+  const raw = helmRawUrl(project.name, file)
   return <Workspace project={project} file={file} mode={mode} setMode={setMode} chat={chat} raw>
     <div className={css.docMain}>
       <div className={cx(shell.docBar, css.docBar)}>
@@ -546,7 +546,7 @@ function RawPane({ project, file, chat }: { project: SiminProject; file: string;
 }
 
 function SidePanel({ project, file, side, setSide, chat, suggest, empty, layout }: {
-  project: SiminProject
+  project: HelmProject
   file: string
   side: Exclude<Side, 'off'>
   setSide: (side: Side) => void
@@ -602,7 +602,7 @@ function SidePanel({ project, file, side, setSide, chat, suggest, empty, layout 
 function Workspace({
   project, file, mode, setMode, children, chat, raw = false, suggest = false, empty = false, pending = false, preview = false, onPreview,
 }: {
-  project: SiminProject
+  project: HelmProject
   file: string
   mode: Mode
   setMode: (mode: Mode) => void
@@ -679,11 +679,11 @@ function Workspace({
   </section>
 }
 
-function DocSplit({ project, file, exists }: { project: SiminProject; file: string; exists: boolean }) {
+function DocSplit({ project, file, exists }: { project: HelmProject; file: string; exists: boolean }) {
   const api = useShell()
   const { t } = api
   const chat = useDocChat(api, project, file, t('doc.draft', { doc: plainName(file) }))
-  const kind = project.files.find(item => item.name === file)?.kind ?? siminFileKind(file)
+  const kind = project.files.find(item => item.name === file)?.kind ?? helmFileKind(file)
   const proposals = openProposalsFor(api.snapshot.proposals, project.name, file)
   return kind === 'document'
     ? <DocumentPane project={project} file={file} proposals={proposals} exists={exists} chat={chat} />
@@ -695,7 +695,7 @@ function DocSplit({ project, file, exists }: { project: SiminProject; file: stri
  * @param props - project and file name.
  * @returns the split document view, or the missing notice for a file that neither exists nor is being drafted.
  */
-export function DocView({ project, file }: { project: SiminProject; file: string }) {
+export function DocView({ project, file }: { project: HelmProject; file: string }) {
   const api = useShell()
   const exists = project.files.some(item => item.name === file)
   const drafting = api.drafts.has(docTab(project.name, file)) || openProposalsFor(api.snapshot.proposals, project.name, file).length > 0

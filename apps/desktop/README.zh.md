@@ -152,7 +152,7 @@ macOS 和 Linux 从图形界面启动的程序只继承会话管理器提供的�
 pnpm run dev:desktop
 ```
 
-开发 Harness 状态默认写入 `~/Library/Application Support/Simin Lab/home`，Electron 浏览器数据默认位于 `~/Library/Application Support/Simin Lab/electron-user-data`；`SIMIN_DATA_DIR` 可替换 `~/Library/Application Support/Simin Lab` 目录。一次性 npm 项目位于 `apps/desktop/.desktop-build/development/project`。数据目录中没有 `home` 时，启动器先将原有的 `apps/desktop/.desktop-build/development/home` 和 `electron-user-data` 目录复制到 `backups/<时间戳>-legacy/`，再复制到实际使用的目录（不含 Electron 进程锁条目），核对条目数量，并在 `migration.json` 中记录来源、时间和备份路径。原有目录保持不变，已存在的 `home` 或 `electron-user-data` 绝不会被替换。启动器将 `SIMIN_MEMORY_DIR` 设为同级的 `memory` 目录。因此，会话、设置、凭据、包链接和浏览器数据既不会进入用户正常使用的 Harness home，也不位于构建产物中；显式 `DSH_HOME` 只替换开发 Harness home，`DSH_DESKTOP_USER_DATA_DIR` 只替换浏览器数据。Renderer DevTools 默认自动打开，Main、Renderer 和 dsh Host 调试端口依次为 9229、9222 和 9230。`DSH_DESKTOP_MAIN_INSPECT_PORT`、`DSH_DESKTOP_RENDERER_DEBUG_PORT` 与 `DSH_DESKTOP_HOST_INSPECT_PORT` 可以替换这些端口，`DSH_DESKTOP_OPEN_DEVTOOLS=0` 则保持 Renderer 调试窗口关闭。
+开发 Harness 状态默认写入 `~/Library/Application Support/HELM/home`，Electron 浏览器数据默认位于 `~/Library/Application Support/HELM/electron-user-data`；`HELM_DATA_DIR` 可替换 `~/Library/Application Support/HELM` 目录。一次性 npm 项目位于 `apps/desktop/.desktop-build/development/project`。数据目录中没有 `home` 时，启动器先将原有的 `apps/desktop/.desktop-build/development/home` 和 `electron-user-data` 目录复制到 `backups/<时间戳>-legacy/`，再复制到实际使用的目录（不含 Electron 进程锁条目），核对条目数量，并在 `migration.json` 中记录来源、时间和备份路径。原有目录保持不变，已存在的 `home` 或 `electron-user-data` 绝不会被替换。启动器将 `HELM_MEMORY_DIR` 设为同级的 `memory` 目录。因此，会话、设置、凭据、包链接和浏览器数据既不会进入用户正常使用的 Harness home，也不位于构建产物中；显式 `DSH_HOME` 只替换开发 Harness home，`DSH_DESKTOP_USER_DATA_DIR` 只替换浏览器数据。Renderer DevTools 默认自动打开，Main、Renderer 和 dsh Host 调试端口依次为 9229、9222 和 9230。`DSH_DESKTOP_MAIN_INSPECT_PORT`、`DSH_DESKTOP_RENDERER_DEBUG_PORT` 与 `DSH_DESKTOP_HOST_INSPECT_PORT` 可以替换这些端口，`DSH_DESKTOP_OPEN_DEVTOOLS=0` 则保持 Renderer 调试窗口关闭。
 
 显式构建完成后，`start:desktop` 会重新生成一次性项目，并跳过构建直接启动已有产物：
 
@@ -492,8 +492,8 @@ node apps/desktop/node_modules/pnpm/bin/pnpm.mjs --dir apps/desktop run test:upd
 
 上线前 CDN 与容量决策见[桌面更新提案](../../.agents/notes/proposed/feature/2026-09-08-desktop-update-policy-and-installation.zh.md#cdn-and-capacity-qualification)。
 
-个人 macOS 应用名为 Prism，使用由 `resources/prism-icon.png` 生成的 `resources/prism.icns` 作为访达和 Dock 图标。源图是不透明的满幅方形：macOS 26 会自行套用图标遮罩，自带圆角或透明边距的图标会被缩小并放进灰色底板。开发启动器将图标摘要纳入应用缓存标识，本地个人打包脚本复制同一 ICNS 资源。
+HELM 桌面应用使用 `HELM/HELM.icns` 作为访达和 Dock 图标。图标变化后启动器会重建应用。
 
-本机个人打包命令为 `node apps/desktop/scripts/package-simin-local.mjs`，运行前先完成相关 TypeScript 和包级 bundle。脚本将 Electron、应用模块、依赖运行时及办公资源组装为 `dist/Prism.app`，并应用 ad-hoc 签名，再将验证通过的副本安装到 `~/Applications/Prism.app`，创建带独立图标的桌面 Finder 替身。替换前须退出已安装的应用。Bundle 标识 `local.simin.workbench` 沿用改名前的 Simin Lab，因此安装时还会注销并删除 `dist/Simin Lab.app`，把已安装的 `~/Applications/Simin Lab.app` 移到废纸篓，并删除它的桌面替身。安装已有应用而不重新构建时，运行 `node apps/desktop/scripts/install-simin-local.mjs`；创建替身需要 macOS Swift 工具链。构建前，脚本准备与开发启动器相同的数据目录，包括一次性的旧数据复制。已安装应用在启动时解析 Electron `appData` 目录下的 `Simin Lab`（或 `SIMIN_DATA_DIR`），将其中的 `home` 用作 `DSH_HOME`、`electron-user-data` 用作 Electron userData、`memory` 目录用作 `SIMIN_MEMORY_DIR`，因此与开发启动器共享会话、设置和凭据；两者每次只运行一个。项目文件仍保留在此工作区。本机 Mac 构建不属于已公证的公开分发版本。
+本机个人打包命令为 `node apps/desktop/scripts/package-helm-local.mjs`，运行前先完成相关 TypeScript 和包级 bundle。脚本将 Electron、应用模块、依赖运行时及办公资源组装为 `dist/HELM.app`，并应用 ad-hoc 签名，再将验证通过的副本安装到 `~/Applications/HELM.app`，创建带独立图标的桌面 Finder 替身。替换前须退出已安装的应用。安装已有应用而不重新构建时，运行 `node apps/desktop/scripts/install-helm-local.mjs`；创建替身需要 macOS Swift 工具链。构建前，脚本准备与开发启动器相同的数据目录，包括一次性的旧数据复制。已安装应用在启动时解析 Electron `appData` 目录下的 `HELM`（或 `HELM_DATA_DIR`），将其中的 `home` 用作 `DSH_HOME`、`electron-user-data` 用作 Electron userData、`memory` 目录用作 `HELM_MEMORY_DIR`，因此与开发启动器共享会话、设置和凭据；两者每次只运行一个。项目文件仍保留在此工作区。本机 Mac 构建不属于已公证的公开分发版本。
 
 访达直接启动应用包内签名的 Electron 可执行文件。应用入口在启动前恢复本机数据路径；项目位于桌面，因此 macOS 可能询问桌面文件夹访问权限。

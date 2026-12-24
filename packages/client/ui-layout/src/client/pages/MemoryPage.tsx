@@ -5,15 +5,15 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { Switch, Toast } from '@deepseek-ai/dsh-client-ui-primitives'
-import { SIMIN_MEMORY_TYPES, siminMemoryOp, siminMemoryStore, useSiminMemory, useSiminMemoryFocus } from '../memory-api.ts'
-import type { SiminMemoryItem, SiminMemoryScope, SiminMemoryState, SiminMemorySuggestion } from '../memory-api.ts'
-import type { SiminKey } from '../simin-locales.ts'
-import { shortDate } from '../simin-model.ts'
-import type { SiminTranslate } from '../simin-model.ts'
+import { HELM_MEMORY_TYPES, helmMemoryOp, helmMemoryStore, useHelmMemory, useHelmMemoryFocus } from '../memory-api.ts'
+import type { HelmMemoryItem, HelmMemoryScope, HelmMemoryState, HelmMemorySuggestion } from '../memory-api.ts'
+import type { HelmKey } from '../helm-locales.ts'
+import { shortDate } from '../helm-model.ts'
+import type { HelmTranslate } from '../helm-model.ts'
 import { useShell } from '../shell-api.ts'
-import { Icon, cx } from '../SiminIcons.tsx'
-import { PageHead } from '../SiminWidgets.tsx'
-import shell from '../SiminShell.module.css'
+import { Icon, cx } from '../HelmIcons.tsx'
+import { PageHead } from '../HelmWidgets.tsx'
+import shell from '../HelmShell.module.css'
 import css from './MemoryPage.module.css'
 
 /** Tab value of personal memory; project tabs use the project name. */
@@ -25,8 +25,8 @@ const ME = '\u0000me'
  * @param items - items of the section.
  * @returns ordered type names.
  */
-export function memoryTypes(scope: SiminMemoryScope, items: readonly SiminMemoryItem[]): string[] {
-  const known = SIMIN_MEMORY_TYPES[scope]
+export function memoryTypes(scope: HelmMemoryScope, items: readonly HelmMemoryItem[]): string[] {
+  const known = HELM_MEMORY_TYPES[scope]
   return [...known, ...new Set(items.map(item => item.type).filter(type => !known.includes(type)))]
 }
 /**
@@ -35,10 +35,10 @@ export function memoryTypes(scope: SiminMemoryScope, items: readonly SiminMemory
  * @param t - workbench dictionary.
  * @returns `关于你` or the project name.
  */
-export function memoryWhere(item: Pick<SiminMemoryItem, 'scope' | 'project'>, t: SiminTranslate): string {
+export function memoryWhere(item: Pick<HelmMemoryItem, 'scope' | 'project'>, t: HelmTranslate): string {
   return item.scope === 'project' && item.project !== undefined ? item.project : t('mem.me')
 }
-function scopeOf(item: SiminMemoryItem): { scope: SiminMemoryScope; project?: string } {
+function scopeOf(item: HelmMemoryItem): { scope: HelmMemoryScope; project?: string } {
   return item.scope === 'project' && item.project !== undefined ? { scope: 'project', project: item.project } : { scope: 'me' }
 }
 
@@ -58,11 +58,11 @@ function useMemoryAction(): (run: () => Promise<unknown>, done?: string) => Prom
 }
 
 interface TypeSelectProps {
-  scope: SiminMemoryScope
-  items: readonly SiminMemoryItem[]
+  scope: HelmMemoryScope
+  items: readonly HelmMemoryItem[]
   value: string
   onChange: (type: string) => void
-  t: SiminTranslate
+  t: HelmTranslate
 }
 function TypeSelect({ scope, items, value, onChange, t }: TypeSelectProps) {
   return <select value={value} aria-label={t('mem.type')} onChange={(event) => { onChange(event.target.value) }}>
@@ -70,8 +70,8 @@ function TypeSelect({ scope, items, value, onChange, t }: TypeSelectProps) {
   </select>
 }
 
-type Forget = (item: SiminMemoryItem) => void
-function MemoryRow({ item, siblings, onForget }: { item: SiminMemoryItem; siblings: readonly SiminMemoryItem[]; onForget: Forget }) {
+type Forget = (item: HelmMemoryItem) => void
+function MemoryRow({ item, siblings, onForget }: { item: HelmMemoryItem; siblings: readonly HelmMemoryItem[]; onForget: Forget }) {
   const { t } = useShell()
   const act = useMemoryAction()
   const [editing, setEditing] = useState(false)
@@ -82,7 +82,7 @@ function MemoryRow({ item, siblings, onForget }: { item: SiminMemoryItem; siblin
   const save = async (): Promise<void> => {
     if (!text.trim()) return
     setBusy(true)
-    const ok = await act(() => siminMemoryOp({ op: 'update', id: item.id, ...scopeOf(item), text: text.trim(), ...type === item.type ? {} : { type } }), t('mem.updatedToast'))
+    const ok = await act(() => helmMemoryOp({ op: 'update', id: item.id, ...scopeOf(item), text: text.trim(), ...type === item.type ? {} : { type } }), t('mem.updatedToast'))
     setBusy(false)
     if (ok) setEditing(false)
   }
@@ -114,7 +114,7 @@ function MemoryRow({ item, siblings, onForget }: { item: SiminMemoryItem; siblin
  * @param props - suggestion and whether to show where it belongs.
  * @returns the suggestion row.
  */
-export function SuggestionRow({ item, compact = false }: { item: SiminMemorySuggestion; compact?: boolean }) {
+export function SuggestionRow({ item, compact = false }: { item: HelmMemorySuggestion; compact?: boolean }) {
   const { t } = useShell()
   const act = useMemoryAction()
   const [editing, setEditing] = useState(false)
@@ -124,8 +124,8 @@ export function SuggestionRow({ item, compact = false }: { item: SiminMemorySugg
     setBusy(true)
     const edited = editing && text.trim() !== '' && text.trim() !== item.text ? text.trim() : undefined
     await (accept
-      ? act(() => siminMemoryOp({ op: 'accept', id: item.id, ...edited === undefined ? {} : { text: edited } }), t('mem.acceptedToast', { text: edited ?? item.text }))
-      : act(() => siminMemoryOp({ op: 'dismiss', id: item.id }), t('mem.dismissedToast')))
+      ? act(() => helmMemoryOp({ op: 'accept', id: item.id, ...edited === undefined ? {} : { text: edited } }), t('mem.acceptedToast', { text: edited ?? item.text }))
+      : act(() => helmMemoryOp({ op: 'dismiss', id: item.id }), t('mem.dismissedToast')))
     setBusy(false)
   }
   const sub = [t('mem.where', { where: memoryWhere(item, t), source: item.source }), item.reason === undefined ? '' : t('mem.reason', { reason: item.reason })].filter(Boolean).join(' · ')
@@ -144,17 +144,17 @@ export function SuggestionRow({ item, compact = false }: { item: SiminMemorySugg
   </div>
 }
 
-function AddRow({ scope, project, items }: { scope: SiminMemoryScope; project?: string | undefined; items: readonly SiminMemoryItem[] }) {
+function AddRow({ scope, project, items }: { scope: HelmMemoryScope; project?: string | undefined; items: readonly HelmMemoryItem[] }) {
   const { t } = useShell()
   const act = useMemoryAction()
   const [text, setText] = useState('')
-  const [type, setType] = useState(SIMIN_MEMORY_TYPES[scope][0] ?? '')
+  const [type, setType] = useState(HELM_MEMORY_TYPES[scope][0] ?? '')
   const [busy, setBusy] = useState(false)
-  useEffect(() => { setType(SIMIN_MEMORY_TYPES[scope][0] ?? '') }, [scope, project])
+  useEffect(() => { setType(HELM_MEMORY_TYPES[scope][0] ?? '') }, [scope, project])
   const add = async (): Promise<void> => {
     if (!text.trim() || busy) return
     setBusy(true)
-    const ok = await act(() => siminMemoryOp({ op: 'add', scope, ...project === undefined ? {} : { project }, type, text: text.trim() }), t('mem.addedToast'))
+    const ok = await act(() => helmMemoryOp({ op: 'add', scope, ...project === undefined ? {} : { project }, type, text: text.trim() }), t('mem.addedToast'))
     setBusy(false)
     if (ok) setText('')
   }
@@ -165,7 +165,7 @@ function AddRow({ scope, project, items }: { scope: SiminMemoryScope; project?: 
   </div>
 }
 
-interface SectionProps { scope: SiminMemoryScope; project?: string | undefined; items: readonly SiminMemoryItem[]; onForget: Forget }
+interface SectionProps { scope: HelmMemoryScope; project?: string | undefined; items: readonly HelmMemoryItem[]; onForget: Forget }
 function Section({ scope, project, items, onForget }: SectionProps) {
   const { t } = useShell()
   const groups = memoryTypes(scope, items)
@@ -181,7 +181,7 @@ function Section({ scope, project, items, onForget }: SectionProps) {
   </section>
 }
 
-function Forgotten({ items }: { items: readonly SiminMemoryItem[] }) {
+function Forgotten({ items }: { items: readonly HelmMemoryItem[] }) {
   const { t } = useShell()
   const act = useMemoryAction()
   const [open, setOpen] = useState(false)
@@ -192,7 +192,7 @@ function Forgotten({ items }: { items: readonly SiminMemoryItem[] }) {
     </button>
     {open && <div className={css.forgotList}>{items.map(item => <div key={item.id} className={css.row}>
       <span className={css.body}><span className={css.t1}>{item.text}</span><span className={css.t2}>{[memoryWhere(item, t), item.type, item.at > 0 ? shortDate(item.at) : ''].filter(Boolean).join(' · ')}</span></span>
-      <button type="button" className={shell.btnSm} onClick={() => { void act(() => siminMemoryOp({ op: 'restore', id: item.id }), t('mem.restoredToast')) }}><Icon name="refresh" size={12} />{t('mem.restore')}</button>
+      <button type="button" className={shell.btnSm} onClick={() => { void act(() => helmMemoryOp({ op: 'restore', id: item.id }), t('mem.restoredToast')) }}><Icon name="refresh" size={12} />{t('mem.restore')}</button>
     </div>)}</div>}
   </>
 }
@@ -201,13 +201,13 @@ function Forgotten({ items }: { items: readonly SiminMemoryItem[] }) {
  * Location of a project's memory file.
  * @param projectsRoot - projects directory.
  * @param project - project directory name.
- * @returns `<projectsRoot>/<project>/.simin/memory.md`.
+ * @returns `<projectsRoot>/<project>/.helm/memory.md`.
  */
 export function projectMemoryFile(projectsRoot: string, project: string): string {
-  return [projectsRoot, project, '.simin', 'memory.md'].join('/')
+  return [projectsRoot, project, '.helm', 'memory.md'].join('/')
 }
 
-function Foot({ tab, state, root }: { tab: string; state: SiminMemoryState; root: string }) {
+function Foot({ tab, state, root }: { tab: string; state: HelmMemoryState; root: string }) {
   const { t } = useShell()
   const projectsRoot = state.paths?.projectsRoot ?? (root || 'projects')
   return <div className={css.foot}>
@@ -226,10 +226,10 @@ function Foot({ tab, state, root }: { tab: string; state: SiminMemoryState; root
 export function MemoryPage() {
   const api = useShell()
   const { t, snapshot } = api
-  const { state, loaded, error } = useSiminMemory()
-  const focus = useSiminMemoryFocus()
+  const { state, loaded, error } = useHelmMemory()
+  const focus = useHelmMemoryFocus()
   const [tab, setTab] = useState(ME)
-  const [undo, setUndo] = useState<{ item: SiminMemoryItem; seq: number } | null>(null)
+  const [undo, setUndo] = useState<{ item: HelmMemoryItem; seq: number } | null>(null)
   const act = useMemoryAction()
   const projects = useMemo(
     () => [...new Set([...snapshot.projects.map(item => item.name), ...Object.keys(state.projects)])],
@@ -239,19 +239,19 @@ export function MemoryPage() {
   useEffect(() => {
     if (focus === null) return
     setTab(focus.value.scope === 'me' ? ME : focus.value.project)
-    siminMemoryStore.clearFocus(focus.seq)
+    helmMemoryStore.clearFocus(focus.seq)
   }, [focus])
   const current = tab === ME || projects.includes(tab) ? tab : ME
   const items = current === ME ? state.me : state.projects[current] ?? []
 
-  const forget = (item: SiminMemoryItem): void => {
-    void act(() => siminMemoryOp({ op: 'forget', id: item.id, ...scopeOf(item) })).then((ok) => { if (ok) setUndo({ item, seq: Date.now() }) })
+  const forget = (item: HelmMemoryItem): void => {
+    void act(() => helmMemoryOp({ op: 'forget', id: item.id, ...scopeOf(item) })).then((ok) => { if (ok) setUndo({ item, seq: Date.now() }) })
   }
-  const restore = (item: SiminMemoryItem): void => {
+  const restore = (item: HelmMemoryItem): void => {
     setUndo(null)
-    void act(() => siminMemoryOp({ op: 'restore', id: item.id }), t('mem.restoredToast'))
+    void act(() => helmMemoryOp({ op: 'restore', id: item.id }), t('mem.restoredToast'))
   }
-  const toggle = (key: 'memorySuggest' | 'memoryOff', label: SiminKey) => <span className={css.swl}><span>{t(label)}</span>
+  const toggle = (key: 'memorySuggest' | 'memoryOff', label: HelmKey) => <span className={css.swl}><span>{t(label)}</span>
     <Switch className={shell.switch} label={t(label)} checked={snapshot.settings[key]}
       onChange={(checked) => { api.saveSettings({ [key]: checked }) }} /></span>
 

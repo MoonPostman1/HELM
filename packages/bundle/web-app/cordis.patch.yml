@@ -202,8 +202,8 @@
         publicUrl: !!js ctx.webStartup.publicUrl
         surfaceContext: true
         trustedHosts: !!js ctx.webStartup.trustedHosts
-        projectRoot: !!js process.env.SIMIN_PROJECT_ROOT
-        memoryRoot: !!js process.env.SIMIN_MEMORY_DIR
+        projectRoot: !!js process.env.HELM_PROJECT_ROOT
+        memoryRoot: !!js process.env.HELM_MEMORY_DIR
 
     # The client-plugin reload chain, always mounted: it is idle until a
     # rebuild watcher (pnpm run dev:web) actually rewrites client bundles. It

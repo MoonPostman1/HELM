@@ -4157,6 +4157,11 @@ export interface Config {
   trustedHosts: string[]
   /** Project directory for the local workbench; relative paths resolve from the Host working directory. */
   projectRoot: string
+  /**
+   * Personal memory directory holding `me.md`; relative paths resolve from the Host working directory.
+   * Absent or YAML `null` uses `<projectRoot>/.helm/memory`.
+   */
+  memoryRoot?: string
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-web-app -->

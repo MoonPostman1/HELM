@@ -2,7 +2,7 @@
 # Double-click to run the installed Feishu CLI's own user sign-in flow.
 set -u
 cd -P -- "${0:A:h}/../.." || exit 1
-export LARKSUITE_CLI_CONFIG_DIR="$PWD/.simin-local/data/feishu"
+export LARKSUITE_CLI_CONFIG_DIR="$PWD/.helm-local/data/feishu"
 if [[ ! -s "$LARKSUITE_CLI_CONFIG_DIR/config.json" ]]; then
   print '此目录缺少 HELM 专用的飞书配置。请先恢复配置或在该目录初始化飞书应用。'
   exit 1

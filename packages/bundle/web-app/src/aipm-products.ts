@@ -2,41 +2,41 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SiminFileError, SiminFiles, type SiminRawFile } from './simin-files.ts'
+import { HelmFileError, HelmFiles, type HelmRawFile } from './helm-files.ts'
 import type { LlmRuntime } from '@deepseek-ai/dsh-llm'
-import { SiminIntegrations } from './simin-integrations.ts'
-import { siminModelTest } from './simin-model-test.ts'
-import { SiminEvents } from './simin-events.ts'
-import { SiminMemory, siminMemoryRoot } from './simin-memory.ts'
-import { SiminDocs } from './simin-meta.ts'
-import { SiminProposals } from './simin-proposals.ts'
-import { SiminProjectRecords, siminRecordKind } from './simin-records.ts'
-import { SiminSettings } from './simin-settings.ts'
+import { HelmIntegrations } from './helm-integrations.ts'
+import { helmModelTest } from './helm-model-test.ts'
+import { HelmEvents } from './helm-events.ts'
+import { HelmMemory, helmMemoryRoot } from './helm-memory.ts'
+import { HelmDocs } from './helm-meta.ts'
+import { HelmProposals } from './helm-proposals.ts'
+import { HelmProjectRecords, helmRecordKind } from './helm-records.ts'
+import { HelmSettings } from './helm-settings.ts'
 
 /** Default projects directory beside the source checkout or installed runtime. */
 export const AIPM_PRODUCT_ROOT = fileURLToPath(new URL('../../../../projects', import.meta.url))
 /** Exact endpoint list registered on the Host. */
-export const SIMIN_ROUTES = [
+export const HELM_ROUTES = [
   '/aipm/product', '/aipm/projects', '/aipm/file', '/aipm/stage', '/aipm/state', '/aipm/mutate', '/aipm/decide', '/aipm/search',
   '/aipm/events', '/aipm/raw', '/aipm/finalize', '/aipm/versions', '/aipm/version', '/aipm/records', '/aipm/settings',
   '/aipm/memory', '/aipm/model-test', '/aipm/integrations',
 ]
 
 /** Owners behind the LZX endpoints for one projects root. */
-export interface SiminWorkbench {
-  files: SiminFiles
-  proposals: SiminProposals
-  docs: SiminDocs
-  records: SiminProjectRecords
-  settings: SiminSettings
-  memory: SiminMemory
-  events: SiminEvents
-  integrations: SiminIntegrations
+export interface HelmWorkbench {
+  files: HelmFiles
+  proposals: HelmProposals
+  docs: HelmDocs
+  records: HelmProjectRecords
+  settings: HelmSettings
+  memory: HelmMemory
+  events: HelmEvents
+  integrations: HelmIntegrations
   llm: () => LlmRuntime | undefined
 }
 /** Optional workbench locations. */
-export interface SiminWorkbenchOptions {
-  /** Absolute personal memory directory; defaults to `<root>/.simin/memory`. */
+export interface HelmWorkbenchOptions {
+  /** Absolute personal memory directory; defaults to `<root>/.helm/memory`. */
   memoryRoot?: string | undefined
   llm?: () => LlmRuntime | undefined
 }
@@ -46,23 +46,23 @@ export interface SiminWorkbenchOptions {
  * @param options - optional locations outside the projects root.
  * @returns owners sharing one mutation queue; the caller closes `events` and disposes `proposals`.
  */
-export function createSiminWorkbench(root: string, options: SiminWorkbenchOptions = {}): SiminWorkbench {
-  const files = new SiminFiles(root)
-  const settings = new SiminSettings(files)
-  const docs = new SiminDocs(files)
-  const records = new SiminProjectRecords(files)
-  const memory = new SiminMemory(files, siminMemoryRoot(root, options.memoryRoot))
+export function createHelmWorkbench(root: string, options: HelmWorkbenchOptions = {}): HelmWorkbench {
+  const files = new HelmFiles(root)
+  const settings = new HelmSettings(files)
+  const docs = new HelmDocs(files)
+  const records = new HelmProjectRecords(files)
+  const memory = new HelmMemory(files, helmMemoryRoot(root, options.memoryRoot))
   return {
-    files, settings, memory, proposals: new SiminProposals(files, settings), docs, records,
-    integrations: new SiminIntegrations({ files, docs, records }), llm: options.llm ?? (() => undefined),
-    events: new SiminEvents(files, undefined, [{ path: memory.memoryRoot, scope: 'memory' }]),
+    files, settings, memory, proposals: new HelmProposals(files, settings), docs, records,
+    integrations: new HelmIntegrations({ files, docs, records }), llm: options.llm ?? (() => undefined),
+    events: new HelmEvents(files, undefined, [{ path: memory.memoryRoot, scope: 'memory' }]),
   }
 }
 const RAW_TYPES: Record<string, string> = {
   html: 'text/html; charset=utf-8', htm: 'text/html; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
   gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', pdf: 'application/pdf',
 }
-function sendRaw(res: ServerResponse, file: SiminRawFile): void {
+function sendRaw(res: ServerResponse, file: HelmRawFile): void {
   const headers: Record<string, string> = {
     'content-type': RAW_TYPES[file.extension] ?? 'application/octet-stream',
     'content-length': String(file.bytes.length), 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
@@ -92,15 +92,15 @@ async function body(req: IncomingMessage): Promise<Record<string, unknown>> {
   for await (const chunk of req) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk))
     bytes += buffer.length
-    if (bytes > 2_100_000) throw new SiminFileError('unsupportedFile', 413)
+    if (bytes > 2_100_000) throw new HelmFileError('unsupportedFile', 413)
     chunks.push(buffer)
   }
   const value: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new SiminFileError('invalidData')
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new HelmFileError('invalidData')
   return value as Record<string, unknown>
 }
 function string(value: unknown): string {
-  if (typeof value !== 'string') throw new SiminFileError('invalidData')
+  if (typeof value !== 'string') throw new HelmFileError('invalidData')
   return value
 }
 function localRequest(req: IncomingMessage): boolean {
@@ -119,77 +119,77 @@ function localRequest(req: IncomingMessage): boolean {
  * @returns whether a LZX endpoint answered.
  */
 export async function handleAipmRequest(
-  req: IncomingMessage, res: ServerResponse, workbench: SiminWorkbench,
+  req: IncomingMessage, res: ServerResponse, workbench: HelmWorkbench,
 ): Promise<boolean> {
-  const { files: siminFiles, proposals: siminProposals, docs, records, settings } = workbench
+  const { files: helmFiles, proposals: helmProposals, docs, records, settings } = workbench
   const url = new URL(req.url ?? '/', 'http://127.0.0.1')
-  if (!SIMIN_ROUTES.includes(url.pathname)) return false
+  if (!HELM_ROUTES.includes(url.pathname)) return false
   if (!localRequest(req)) { sendJson(res, 403, { error: 'localOnly' }); return true }
   try {
     if (req.method === 'GET' && url.pathname === '/aipm/events') { workbench.events.connect(res); return true }
     const query = (key: string): string => url.searchParams.get(key) ?? ''
     if (req.method === 'GET') {
-      if (url.pathname === '/aipm/projects') sendJson(res, 200, { projects: await siminFiles.projects() })
+      if (url.pathname === '/aipm/projects') sendJson(res, 200, { projects: await helmFiles.projects() })
       else if (url.pathname === '/aipm/state') {
-        const projects = await Promise.all((await siminFiles.projects()).map(async project => ({
+        const projects = await Promise.all((await helmFiles.projects()).map(async project => ({
           ...project, docs: await docs.summary(project.name), records: await records.list(project.name),
         })))
         sendJson(res, 200, {
-          root: siminFiles.root, home: await siminFiles.metadata('home'), projects,
+          root: helmFiles.root, home: await helmFiles.metadata('home'), projects,
           notices: await workbench.integrations.notices(),
-          trash: await siminFiles.trashList(), proposals: await siminProposals.list(), settings: await settings.read(),
+          trash: await helmFiles.trashList(), proposals: await helmProposals.list(), settings: await settings.read(),
         })
       }
-      else if (url.pathname === '/aipm/raw') sendRaw(res, await siminFiles.raw(query('project'), query('file')))
+      else if (url.pathname === '/aipm/raw') sendRaw(res, await helmFiles.raw(query('project'), query('file')))
       else if (url.pathname === '/aipm/versions') sendJson(res, 200, { versions: await docs.versions(query('project'), query('file')) })
       else if (url.pathname === '/aipm/version') sendJson(res, 200, { markdown: await docs.version(query('project'), query('file'), query('ver')) })
       else if (url.pathname === '/aipm/records') sendJson(res, 200, { records: await records.list(query('project')) })
       else if (url.pathname === '/aipm/settings') sendJson(res, 200, { settings: await settings.read() })
       else if (url.pathname === '/aipm/memory') {
-        sendJson(res, 200, { ...await workbench.memory.state(), paths: { me: join(workbench.memory.memoryRoot, 'me.md'), projectsRoot: siminFiles.root } })
+        sendJson(res, 200, { ...await workbench.memory.state(), paths: { me: join(workbench.memory.memoryRoot, 'me.md'), projectsRoot: helmFiles.root } })
       }
       else if (url.pathname === '/aipm/search') {
         const phrase = (url.searchParams.get('query') ?? '').trim().toLocaleLowerCase()
         const items: { project: string; file: string }[] = []
-        if (phrase) for (const project of await siminFiles.projects()) {
+        if (phrase) for (const project of await helmFiles.projects()) {
           for (const file of project.documents) {
-            const content = await siminFiles.read(project.name, file)
+            const content = await helmFiles.read(project.name, file)
             if (`${file} ${content.markdown}`.toLocaleLowerCase().includes(phrase)) items.push({ project: project.name, file })
           }
         }
         sendJson(res, 200, { items })
       }
-      else if (url.pathname === '/aipm/file') sendJson(res, 200, await siminFiles.read(url.searchParams.get('project') ?? '', url.searchParams.get('file') ?? ''))
+      else if (url.pathname === '/aipm/file') sendJson(res, 200, await helmFiles.read(url.searchParams.get('project') ?? '', url.searchParams.get('file') ?? ''))
       else if (url.pathname === '/aipm/product') {
         const name = url.searchParams.get('name') ?? ''
-        const project = (await siminFiles.projects()).find(item => item.name === name)
-        if (project === undefined) throw new SiminFileError('missing', 404)
+        const project = (await helmFiles.projects()).find(item => item.name === name)
+        if (project === undefined) throw new HelmFileError('missing', 404)
         sendJson(res, 200, { outputs: project.documents })
       } else sendJson(res, 405, { error: 'method' })
       return true
     }
     if (req.method !== 'POST') { sendJson(res, 405, { error: 'method' }); return true }
     if (url.pathname === '/aipm/model-test' || url.pathname === '/aipm/integrations') {
-      if (req.headers['content-type']?.split(';')[0]?.trim() !== 'application/json') throw new SiminFileError('invalidData', 415)
+      if (req.headers['content-type']?.split(';')[0]?.trim() !== 'application/json') throw new HelmFileError('invalidData', 415)
       const payload = await body(req)
       const result = url.pathname === '/aipm/model-test'
-        ? await siminModelTest(workbench.llm(), payload)
+        ? await helmModelTest(workbench.llm(), payload)
         : await workbench.integrations.command(payload)
       sendJson(res, 200, result)
       return true
     }
     const data = await body(req)
-    if (url.pathname === '/aipm/projects') sendJson(res, 201, await siminFiles.create(data.name))
+    if (url.pathname === '/aipm/projects') sendJson(res, 201, await helmFiles.create(data.name))
     else if (url.pathname === '/aipm/decide') {
-      if (typeof data.allow !== 'boolean') throw new SiminFileError('invalidData')
-      await siminProposals.decide(string(data.id), data.allow, data.merged === undefined ? undefined : string(data.merged))
+      if (typeof data.allow !== 'boolean') throw new HelmFileError('invalidData')
+      await helmProposals.decide(string(data.id), data.allow, data.merged === undefined ? undefined : string(data.merged))
       sendJson(res, 200, { ok: true })
     } else if (url.pathname === '/aipm/finalize') {
       sendJson(res, 200, await docs.finalize(string(data.project), string(data.file), data.version))
     } else if (url.pathname === '/aipm/records') {
       const op = string(data.op)
-      if (op !== 'add' && op !== 'update' && op !== 'remove') throw new SiminFileError('invalidData')
-      const item = await records.apply(op, string(data.project), siminRecordKind(data.kind), data.item)
+      if (op !== 'add' && op !== 'update' && op !== 'remove') throw new HelmFileError('invalidData')
+      const item = await records.apply(op, string(data.project), helmRecordKind(data.kind), data.item)
       sendJson(res, 200, item === null ? { ok: true } : { ok: true, item })
     } else if (url.pathname === '/aipm/settings') {
       sendJson(res, 200, { settings: await settings.update(data) })
@@ -198,20 +198,20 @@ export async function handleAipmRequest(
       sendJson(res, 200, item === null ? { ok: true } : { ok: true, item })
     } else if (url.pathname === '/aipm/mutate') {
       const op = string(data.op)
-      if (op === 'restore' || op === 'purge') await siminFiles.restore(string(data.id), data.version, op === 'purge')
-      else if (op === 'rename') await siminFiles.rename(string(data.project), string(data.file), string(data.name), data.version)
-      else if (op === 'trash') await siminFiles.trash(string(data.project), string(data.file), data.version)
-      else if (op === 'save') await siminFiles.save(string(data.project), string(data.file), string(data.markdown), data.version)
-      else throw new SiminFileError('invalidData')
+      if (op === 'restore' || op === 'purge') await helmFiles.restore(string(data.id), data.version, op === 'purge')
+      else if (op === 'rename') await helmFiles.rename(string(data.project), string(data.file), string(data.name), data.version)
+      else if (op === 'trash') await helmFiles.trash(string(data.project), string(data.file), data.version)
+      else if (op === 'save') await helmFiles.save(string(data.project), string(data.file), string(data.markdown), data.version)
+      else throw new HelmFileError('invalidData')
       sendJson(res, 200, { ok: true })
     } else if (url.pathname === '/aipm/stage') {
       const fileName = `${sanitizeSegment(string(data.stageTitle))}.md`
-      await siminFiles.save(string(data.productName), fileName, string(data.markdown), data.version ?? null)
+      await helmFiles.save(string(data.productName), fileName, string(data.markdown), data.version ?? null)
       sendJson(res, 200, { fileName })
     } else sendJson(res, 405, { error: 'method' })
   } catch (error: unknown) {
-    const code = error instanceof SiminFileError ? error.code : error instanceof Error && 'code' in error && error.code === 'ENOENT' ? 'missing' : 'io'
-    sendJson(res, error instanceof SiminFileError ? error.status : code === 'missing' ? 404 : 400, { error: code })
+    const code = error instanceof HelmFileError ? error.code : error instanceof Error && 'code' in error && error.code === 'ENOENT' ? 'missing' : 'io'
+    sendJson(res, error instanceof HelmFileError ? error.status : code === 'missing' ? 404 : 400, { error: code })
   }
   return true
 }

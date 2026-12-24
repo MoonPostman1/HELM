@@ -5,20 +5,20 @@
  * the latest read.
  */
 import { useSyncExternalStore } from 'react'
-import { siminRequest, siminSubscribe } from './simin-api.ts'
-import { SIMIN_MEMORY_FOCUS_EVENT } from './simin-state.ts'
+import { helmRequest, helmSubscribe } from './helm-api.ts'
+import { HELM_MEMORY_FOCUS_EVENT } from './helm-state.ts'
 
 /** Personal (`me`) or project memory. */
-export type SiminMemoryScope = 'me' | 'project'
+export type HelmMemoryScope = 'me' | 'project'
 /** Memory types per scope in display order; each is one `## <类型>` section of the Markdown file. */
-export const SIMIN_MEMORY_TYPES: Readonly<Record<SiminMemoryScope, readonly string[]>> = {
+export const HELM_MEMORY_TYPES: Readonly<Record<HelmMemoryScope, readonly string[]>> = {
   me: ['写作偏好', '工作规则', '关注范围', '同事'],
   project: ['目标与范围', '已确认结论', '约束', '术语', '关键人', '还没定的事'],
 }
 /** One remembered item. */
-export interface SiminMemoryItem {
+export interface HelmMemoryItem {
   id: string
-  scope: SiminMemoryScope
+  scope: HelmMemoryScope
   /** Project directory name; present exactly for project memory. */
   project?: string
   type: string
@@ -29,40 +29,40 @@ export interface SiminMemoryItem {
   at: number
 }
 /** A proposed item waiting for confirmation. */
-export interface SiminMemorySuggestion extends SiminMemoryItem { reason?: string }
+export interface HelmMemorySuggestion extends HelmMemoryItem { reason?: string }
 /** Absolute Markdown locations reported by the Host, when it reports them. */
-export interface SiminMemoryPaths { me: string; projectsRoot: string }
+export interface HelmMemoryPaths { me: string; projectsRoot: string }
 /** Complete memory read. */
-export interface SiminMemoryState {
-  me: SiminMemoryItem[]
-  projects: Record<string, SiminMemoryItem[]>
-  pending: SiminMemorySuggestion[]
+export interface HelmMemoryState {
+  me: HelmMemoryItem[]
+  projects: Record<string, HelmMemoryItem[]>
+  pending: HelmMemorySuggestion[]
   /** Forgotten items, newest first; each can be restored. */
-  forgotten: SiminMemoryItem[]
+  forgotten: HelmMemoryItem[]
   /** Session ids that do not carry memory. */
   skippedSessions: string[]
-  paths: SiminMemoryPaths | null
+  paths: HelmMemoryPaths | null
 }
 /** Store snapshot: the latest state and whether a read has completed. */
-export interface SiminMemoryView { state: SiminMemoryState; loaded: boolean; error: boolean }
+export interface HelmMemoryView { state: HelmMemoryState; loaded: boolean; error: boolean }
 /** One `/aipm/memory` mutation. */
-export type SiminMemoryOp =
-  | { op: 'add'; scope: SiminMemoryScope; project?: string; type: string; text: string; source?: string }
-  | { op: 'update'; id: string; scope: SiminMemoryScope; project?: string; text?: string; type?: string }
-  | { op: 'forget'; id: string; scope: SiminMemoryScope; project?: string }
+export type HelmMemoryOp =
+  | { op: 'add'; scope: HelmMemoryScope; project?: string; type: string; text: string; source?: string }
+  | { op: 'update'; id: string; scope: HelmMemoryScope; project?: string; text?: string; type?: string }
+  | { op: 'forget'; id: string; scope: HelmMemoryScope; project?: string }
   | { op: 'restore'; id: string }
   | { op: 'accept'; id: string; text?: string; type?: string }
   | { op: 'dismiss'; id: string }
   | { op: 'skipSession'; sessionId: string; skip: boolean }
 
 /** State before the first read or when the Host has no memory endpoint. */
-export const SIMIN_EMPTY_MEMORY: SiminMemoryState = { me: [], projects: {}, pending: [], forgotten: [], skippedSessions: [], paths: null }
+export const HELM_EMPTY_MEMORY: HelmMemoryState = { me: [], projects: {}, pending: [], forgotten: [], skippedSessions: [], paths: null }
 
 function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value) }
-function decodeItem(raw: unknown): SiminMemorySuggestion | null {
+function decodeItem(raw: unknown): HelmMemorySuggestion | null {
   if (!isRecord(raw) || typeof raw.id !== 'string' || typeof raw.text !== 'string') return null
-  const scope: SiminMemoryScope = raw.scope === 'project' ? 'project' : 'me'
-  const item: SiminMemorySuggestion = {
+  const scope: HelmMemoryScope = raw.scope === 'project' ? 'project' : 'me'
+  const item: HelmMemorySuggestion = {
     id: raw.id, scope, type: typeof raw.type === 'string' ? raw.type : '', text: raw.text,
     source: typeof raw.source === 'string' ? raw.source : '', at: typeof raw.at === 'number' ? raw.at : 0,
   }
@@ -70,10 +70,10 @@ function decodeItem(raw: unknown): SiminMemorySuggestion | null {
   if (typeof raw.reason === 'string' && raw.reason !== '') item.reason = raw.reason
   return item
 }
-function decodeItems(value: unknown): SiminMemorySuggestion[] {
+function decodeItems(value: unknown): HelmMemorySuggestion[] {
   return Array.isArray(value) ? value.flatMap((raw: unknown) => { const item = decodeItem(raw); return item === null ? [] : [item] }) : []
 }
-function plainItem({ reason: _reason, ...item }: SiminMemorySuggestion): SiminMemoryItem { return item }
+function plainItem({ reason: _reason, ...item }: HelmMemorySuggestion): HelmMemoryItem { return item }
 
 /**
  * Decode one `/aipm/memory` read; malformed items and fields are dropped, so
@@ -81,9 +81,9 @@ function plainItem({ reason: _reason, ...item }: SiminMemorySuggestion): SiminMe
  * @param value - decoded JSON.
  * @returns complete memory state.
  */
-export function decodeMemoryState(value: unknown): SiminMemoryState {
+export function decodeMemoryState(value: unknown): HelmMemoryState {
   const data = isRecord(value) ? value : {}
-  const projects: Record<string, SiminMemoryItem[]> = {}
+  const projects: Record<string, HelmMemoryItem[]> = {}
   if (isRecord(data.projects)) for (const [name, list] of Object.entries(data.projects)) projects[name] = decodeItems(list).map(plainItem)
   const paths = isRecord(data.paths) && typeof data.paths.me === 'string' && typeof data.paths.projectsRoot === 'string'
     ? { me: data.paths.me, projectsRoot: data.paths.projectsRoot } : null
@@ -99,29 +99,29 @@ export function decodeMemoryState(value: unknown): SiminMemoryState {
  * @param signal - request lifetime.
  * @returns decoded state.
  */
-export async function siminMemory(signal?: AbortSignal): Promise<SiminMemoryState> {
-  return decodeMemoryState(await siminRequest('/aipm/memory', undefined, signal))
+export async function helmMemory(signal?: AbortSignal): Promise<HelmMemoryState> {
+  return decodeMemoryState(await helmRequest('/aipm/memory', undefined, signal))
 }
 /**
  * Apply one memory mutation; the shared store refreshes afterwards.
  * @param payload - operation and its fields.
  * @returns the affected item when the Host reports one.
  */
-export async function siminMemoryOp(payload: SiminMemoryOp): Promise<SiminMemorySuggestion | null> {
-  const data = await siminRequest('/aipm/memory', { ...payload })
-  void siminMemoryStore.refresh()
+export async function helmMemoryOp(payload: HelmMemoryOp): Promise<HelmMemorySuggestion | null> {
+  const data = await helmRequest('/aipm/memory', { ...payload })
+  void helmMemoryStore.refresh()
   return isRecord(data) ? decodeItem(data.item) : null
 }
 
 /** Which memory section the memory page should show: personal memory or one project's. */
-export type SiminMemoryFocus = { scope: 'me' } | { scope: 'project'; project: string }
+export type HelmMemoryFocus = { scope: 'me' } | { scope: 'project'; project: string }
 const FALLBACK_POLL = 15_000
 type Listener = () => void
 
 /** Shared memory store; it reads on first subscription and follows Host `memory` and `projects` changes. */
-class SiminMemoryStore {
-  private view: SiminMemoryView = { state: SIMIN_EMPTY_MEMORY, loaded: false, error: false }
-  private focusTarget: { value: SiminMemoryFocus; seq: number } | null = null
+class HelmMemoryStore {
+  private view: HelmMemoryView = { state: HELM_EMPTY_MEMORY, loaded: false, error: false }
+  private focusTarget: { value: HelmMemoryFocus; seq: number } | null = null
   private readonly listeners = new Set<Listener>()
   private stop: (() => void) | null = null
   private inflight: Promise<void> | null = null
@@ -136,14 +136,14 @@ class SiminMemoryStore {
       if (this.listeners.size === 0) { this.stop?.(); this.stop = null }
     }
   }
-  readonly getSnapshot = (): SiminMemoryView => this.view
-  readonly getFocus = (): { value: SiminMemoryFocus; seq: number } | null => this.focusTarget
+  readonly getSnapshot = (): HelmMemoryView => this.view
+  readonly getFocus = (): { value: HelmMemoryFocus; seq: number } | null => this.focusTarget
 
   /**
    * Ask the memory page to show a section; kept until the page reads it.
    * @param value - section to show.
    */
-  focus(value: SiminMemoryFocus): void {
+  focus(value: HelmMemoryFocus): void {
     this.seq += 1
     this.focusTarget = { value, seq: this.seq }
     this.emit()
@@ -166,7 +166,7 @@ class SiminMemoryStore {
     const run = async (): Promise<void> => {
       do {
         this.again = false
-        try { this.view = { state: await siminMemory(), loaded: true, error: false } }
+        try { this.view = { state: await helmMemory(), loaded: true, error: false } }
         catch (error: unknown) { void error; this.view = { ...this.view, loaded: true, error: true } }
         this.emit()
       } while (this.queued())
@@ -179,50 +179,50 @@ class SiminMemoryStore {
     this.stop?.()
     this.stop = null
     this.listeners.clear()
-    this.view = { state: SIMIN_EMPTY_MEMORY, loaded: false, error: false }
+    this.view = { state: HELM_EMPTY_MEMORY, loaded: false, error: false }
     this.focusTarget = null
   }
   private queued(): boolean { return this.again }
   private emit(): void { for (const listener of [...this.listeners]) listener() }
   private start(): void {
     void this.refresh()
-    const unsubscribe = siminSubscribe((scope) => { if (scope === undefined || scope === 'memory' || scope === 'projects') void this.refresh() })
+    const unsubscribe = helmSubscribe((scope) => { if (scope === undefined || scope === 'memory' || scope === 'projects') void this.refresh() })
     const timer = unsubscribe === null ? window.setInterval(() => { void this.refresh() }, FALLBACK_POLL) : undefined
     const onFocus = (event: Event): void => {
       const detail: unknown = event instanceof CustomEvent ? event.detail : undefined
       if (typeof detail === 'string' && detail !== '') this.focus({ scope: 'project', project: detail })
     }
-    window.addEventListener(SIMIN_MEMORY_FOCUS_EVENT, onFocus)
+    window.addEventListener(HELM_MEMORY_FOCUS_EVENT, onFocus)
     this.stop = () => {
       unsubscribe?.()
       if (timer !== undefined) window.clearInterval(timer)
-      window.removeEventListener(SIMIN_MEMORY_FOCUS_EVENT, onFocus)
+      window.removeEventListener(HELM_MEMORY_FOCUS_EVENT, onFocus)
     }
   }
 }
 /** The workbench's memory store. */
-export const siminMemoryStore = new SiminMemoryStore()
+export const helmMemoryStore = new HelmMemoryStore()
 
 /**
  * Subscribe to the shared memory state.
  * @returns latest state and load status.
  */
-export function useSiminMemory(): SiminMemoryView {
-  return useSyncExternalStore(siminMemoryStore.subscribe, siminMemoryStore.getSnapshot)
+export function useHelmMemory(): HelmMemoryView {
+  return useSyncExternalStore(helmMemoryStore.subscribe, helmMemoryStore.getSnapshot)
 }
 /**
  * Subscribe to the latest memory page focus request.
  * @returns the request and its sequence number, or null.
  */
-export function useSiminMemoryFocus(): { value: SiminMemoryFocus; seq: number } | null {
-  return useSyncExternalStore(siminMemoryStore.subscribe, siminMemoryStore.getFocus)
+export function useHelmMemoryFocus(): { value: HelmMemoryFocus; seq: number } | null {
+  return useSyncExternalStore(helmMemoryStore.subscribe, helmMemoryStore.getFocus)
 }
 /**
  * Number of memory suggestions waiting for confirmation.
  * @returns pending suggestion count.
  */
-export function useSiminMemoryPendingCount(): number {
-  return useSiminMemory().state.pending.length
+export function useHelmMemoryPendingCount(): number {
+  return useHelmMemory().state.pending.length
 }
 /**
  * Items a conversation carries: personal memory plus the project's memory.
@@ -230,6 +230,6 @@ export function useSiminMemoryPendingCount(): number {
  * @param project - project directory name of the conversation, if any.
  * @returns counts by scope.
  */
-export function carriedMemory(state: SiminMemoryState, project: string | undefined): { me: number; project: number } {
+export function carriedMemory(state: HelmMemoryState, project: string | undefined): { me: number; project: number } {
   return { me: state.me.length, project: project === undefined ? 0 : (state.projects[project] ?? []).length }
 }

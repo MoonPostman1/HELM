@@ -1,3 +1,0 @@
-- insert:
-    - id: simin-confirmation-fixture
-      name: './confirmation-fixture.ts'

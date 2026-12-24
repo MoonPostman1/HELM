@@ -42,7 +42,7 @@ Settings → General → Open chat links in selects the destination for ordinary
 <a id="system-prompt-row"></a>
 ## Hidden Chat rows
 
-Chat omits system-prompt, ordinary Context injection, and `permission` command rows in every work-details mode. Context containing tool additions or removals remains visible. The filter changes neither recorded Session events nor Trajectory inspection. Non-human Turn triggers remain independent, bordered notices with a contrasting neutral background; other command rows remain in Chat. A HELM long-term memory snapshot (`user/message` with source kind `simin-memory`) adds one compact memory summary, 「带上记忆 · <project> N 条、关于你 M 条」, that expands to the logged text. A snapshot carrying nothing reads 「这个对话不带记忆」. The row stays outside the Turn process disclosure.
+Chat omits system-prompt, ordinary Context injection, and `permission` command rows in every work-details mode. Context containing tool additions or removals remains visible. The filter changes neither recorded Session events nor Trajectory inspection. Non-human Turn triggers remain independent, bordered notices with a contrasting neutral background; other command rows remain in Chat. A HELM long-term memory snapshot (`user/message` with source kind `helm-memory`) adds one compact memory summary, 「带上记忆 · <project> N 条、关于你 M 条」, that expands to the logged text. A snapshot carrying nothing reads 「这个对话不带记忆」. The row stays outside the Turn process disclosure.
 
 When an Assistant attempt retires without a visible message, Chat hides its already-published Node instead of removing its key. A retry in the same Step reuses that key when visible content returns. This also applies when the loaded window lacks the Step start.
 

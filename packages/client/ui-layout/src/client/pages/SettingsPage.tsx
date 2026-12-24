@@ -1,11 +1,11 @@
 /** Settings: display and input preferences, write mode, memory defaults, pins, data paths and shortcuts. */
 import type { ReactNode } from 'react'
 import { Switch } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { SiminKey } from '../simin-locales.ts'
+import type { HelmKey } from '../helm-locales.ts'
 import { useShell } from '../shell-api.ts'
-import { Icon, cx } from '../SiminIcons.tsx'
-import { PageHead } from '../SiminWidgets.tsx'
-import css from '../SiminShell.module.css'
+import { Icon, cx } from '../HelmIcons.tsx'
+import { PageHead } from '../HelmWidgets.tsx'
+import css from '../HelmShell.module.css'
 
 function Row({ title, hint, children }: { title: string; hint?: string | undefined; children: ReactNode }) {
   return <div className={css.settingRow}>
@@ -22,7 +22,7 @@ interface SegmentedProps<T extends string> {
 function Segmented<T extends string>({ value, options, onChange, label }: SegmentedProps<T>) {
   return <div className={css.seg} role="radiogroup" aria-label={label}>{options.map(([key, text]) => <button key={key} type="button" role="radio" aria-checked={value === key} className={cx(value === key && css.segOn)} onClick={() => { onChange(key) }}>{text}</button>)}</div>
 }
-const SHORTCUTS: readonly (readonly [string, SiminKey])[] = [['⌘K', 'shortcut.palette'], ['⌘N', 'shortcut.new'], ['⌘T / ⌘W', 'shortcut.tabs'], ['⌘[ / ⌘]', 'shortcut.history'], ['⌘\\', 'shortcut.sidebar'], ['/ @', 'shortcut.composer'], ['Esc', 'shortcut.escape']]
+const SHORTCUTS: readonly (readonly [string, HelmKey])[] = [['⌘K', 'shortcut.palette'], ['⌘N', 'shortcut.new'], ['⌘T / ⌘W', 'shortcut.tabs'], ['⌘[ / ⌘]', 'shortcut.history'], ['⌘\\', 'shortcut.sidebar'], ['/ @', 'shortcut.composer'], ['Esc', 'shortcut.escape']]
 
 /**
  * Render the settings tab.
@@ -32,7 +32,7 @@ export function SettingsPage() {
   const api = useShell()
   const { t, prefs, snapshot } = api
   const settings = snapshot.settings
-  const toggle = (key: 'remember' | 'autoOpen' | 'reduced', label: SiminKey) => <Switch className={css.switch} label={t(label)} checked={prefs[key]} onChange={(checked) => { api.setPrefs({ ...prefs, [key]: checked }) }} />
+  const toggle = (key: 'remember' | 'autoOpen' | 'reduced', label: HelmKey) => <Switch className={css.switch} label={t(label)} checked={prefs[key]} onChange={(checked) => { api.setPrefs({ ...prefs, [key]: checked }) }} />
   return <div className={css.page}>
     <PageHead title={t('tab.settings')} lead={t('settings.lead')} />
     <div className={css.settings}>

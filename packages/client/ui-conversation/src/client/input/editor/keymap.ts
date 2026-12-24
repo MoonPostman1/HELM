@@ -152,7 +152,7 @@ export function registerComposerKeymap(editor: LexicalEditor, handlers: Composer
       }
       let requireModifier = false
       try {
-        const preference: unknown = JSON.parse(localStorage.getItem('aipm.simin.preferences.v1') ?? '{}')
+        const preference: unknown = JSON.parse(localStorage.getItem('aipm.helm.preferences.v1') ?? '{}')
         requireModifier = typeof preference === 'object' && preference !== null && 'sendMode' in preference && preference.sendMode === 'modEnter'
       } catch (error: unknown) { void error /* A missing or invalid local preference uses the original Enter gesture. */ }
       const modified = event?.ctrlKey === true || event?.metaKey === true

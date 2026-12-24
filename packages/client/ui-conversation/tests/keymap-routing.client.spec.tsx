@@ -10,12 +10,12 @@ import { $createParagraphNode, $createTextNode, $getRoot, createEditor } from 'l
 import { registerPlainText } from '@lexical/plain-text'
 import { registerComposerKeymap } from '../src/client/input/editor/keymap.ts'
 
-beforeEach(() => { localStorage.removeItem('aipm.simin.preferences.v1') })
+beforeEach(() => { localStorage.removeItem('aipm.helm.preferences.v1') })
 
 describe('keymap keydown routing', () => {
   it('uses plain Enter for a line break and Cmd+Enter to send when selected, preserving IME and menu arbitration', async () => {
-    localStorage.setItem('aipm.simin.preferences.v1', JSON.stringify({ sendMode: 'modEnter' }))
-    const editor = createEditor({ namespace: 'simin-mod-enter', onError: (error) => { throw error } })
+    localStorage.setItem('aipm.helm.preferences.v1', JSON.stringify({ sendMode: 'modEnter' }))
+    const editor = createEditor({ namespace: 'helm-mod-enter', onError: (error) => { throw error } })
     const root = document.createElement('div')
     root.contentEditable = 'true'
     document.body.append(root)

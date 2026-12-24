@@ -26,7 +26,7 @@ import { developerMessageDefinition, messageDefinition } from '../src/client/con
 import { inspectRequestPrompt } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import { requestPromptDefinition, systemMessageDefinition } from '../src/client/conversation-nodes/request-prompt.ts'
 import { retryDefinition } from '../src/client/conversation-nodes/retry.ts'
-import { siminMemoryDefinition } from '../src/client/conversation-nodes/simin-memory.ts'
+import { helmMemoryDefinition } from '../src/client/conversation-nodes/helm-memory.ts'
 import { toolDefinition } from '../src/client/conversation-nodes/tool.ts'
 import { turnErrorDefinition } from '../src/client/conversation-nodes/turn-error.ts'
 import { turnMaxTokensDefinition } from '../src/client/conversation-nodes/turn-max-tokens.ts'
@@ -40,7 +40,7 @@ const DEFINITIONS: readonly ConversationNodeDefinition[] = [
   nextStepInboxDefinition,
   nextTurnInboxDefinition,
   messageDefinition,
-  siminMemoryDefinition,
+  helmMemoryDefinition,
   developerMessageDefinition,
   systemMessageDefinition(inspectSystemPrompt),
   requestPromptDefinition(inspectRequestPrompt),
@@ -270,7 +270,7 @@ describe('built-in conversation node Definitions', () => {
       at(3, 'step/start', { turn: 1, step: 1 }),
       at(4, 'user/message', {
         ...textMessage('memory-1', '长期记忆（客服 1 条、关于你 2 条）'),
-        source: { kind: 'simin-memory', form: 'snapshot', sections: [], counts: { me: 2, project: 1 }, project: '客服' },
+        source: { kind: 'helm-memory', form: 'snapshot', sections: [], counts: { me: 2, project: 1 }, project: '客服' },
       }, { surfaceOp: 'append' }),
     ])
     const current = snapshot(value)

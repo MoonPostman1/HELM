@@ -15,11 +15,11 @@ import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { HostObservable, SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots'
 import type { PanelInfo } from './service.ts'
 import { AppFrame } from './AppFrame.tsx'
-import { siminZh, siminEn, type SiminKey } from './simin-locales.ts'
+import { helmZh, helmEn, type HelmKey } from './helm-locales.ts'
 import { createLayoutStore } from './stores.ts'
 import { LayoutController } from './service.ts'
 import type {} from '@deepseek-ai/dsh-client-shortcuts/client'
-import { registerSiminShortcuts } from './simin-commands.ts'
+import { registerHelmShortcuts } from './helm-commands.ts'
 import { en, zh } from './shortcut-locales.ts'
 import { ThemePresenter } from './theme-presenter.ts'
 
@@ -44,7 +44,7 @@ declare module '@deepseek-ai/cordis' {
 declare module '@deepseek-ai/dsh-client-ui-slots' {
   interface LocaleNamespaceMap {
     /** Personal workbench navigation and document copy. */
-    LZX: SiminKey
+    LZX: HelmKey
     /** Layout keyboard command labels. */
     'shortcuts.layout': keyof typeof zh
   }
@@ -160,7 +160,7 @@ export const inject = ['slots', 'theme', 'locale', 'shortcuts']
  * @param ctx - client root context.
  */
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register('LZX', { zh: siminZh, en: siminEn }), 'LZX: dictionaries')
+  ctx.effect(() => ctx.locale.register('LZX', { zh: helmZh, en: helmEn }), 'LZX: dictionaries')
   ctx.effect(() => ctx.locale.register('shortcuts.layout', { zh, en }), 'layout: command labels')
   const t = ctx.locale.bind('shortcuts.layout')
 
@@ -193,7 +193,7 @@ export function apply(ctx: ClientContext): void {
       },
       store,
     }, AppFrame)
-    const disposeShortcut = registerSiminShortcuts(ctx.shortcuts, t, { toggleSidebar: () => { layout.toggleSidebar() } })
+    const disposeShortcut = registerHelmShortcuts(ctx.shortcuts, t, { toggleSidebar: () => { layout.toggleSidebar() } })
     const disposePanels = ctx.slots.subscribe('main', retainMainPanels)
     retainMainPanels()
     return () => {

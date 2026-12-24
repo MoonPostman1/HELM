@@ -4,13 +4,13 @@
  * conversation whose draft asks LZX to write the first version.
  */
 import { queueDocDraft } from '../doc-sessions.ts'
-import type { SiminProject } from '../simin-api.ts'
-import { plainName, projectStage, stageDocKey, stageKey, stageMethodKey, stageQuestionKey, stageSlots } from '../simin-model.ts'
-import type { SiminTranslate } from '../simin-model.ts'
+import type { HelmProject } from '../helm-api.ts'
+import { plainName, projectStage, stageDocKey, stageKey, stageMethodKey, stageQuestionKey, stageSlots } from '../helm-model.ts'
+import type { HelmTranslate } from '../helm-model.ts'
 import { useShell } from '../shell-api.ts'
-import { cx } from '../SiminIcons.tsx'
+import { cx } from '../HelmIcons.tsx'
 import { docTab } from '../tabs-state.ts'
-import css from '../SiminShell.module.css'
+import css from '../HelmShell.module.css'
 
 /**
  * The opening draft that asks LZX to write a stage's main document.
@@ -19,7 +19,7 @@ import css from '../SiminShell.module.css'
  * @param t - workbench dictionary.
  * @returns the draft naming the method, the file and the questions the stage answers.
  */
-export function stageCowriteDraft(index: number, file: string, t: SiminTranslate): string {
+export function stageCowriteDraft(index: number, file: string, t: HelmTranslate): string {
   const doc = t(stageDocKey(index))
   const method = stageMethodKey(index)
   const question = t(stageQuestionKey(index))
@@ -33,7 +33,7 @@ export function stageCowriteDraft(index: number, file: string, t: SiminTranslate
  * @param props - project.
  * @returns the strip; finalized stages are solid, drafts dashed, missing stages offer 「+ 一起写……」.
  */
-export function StageStrip({ project }: { project: SiminProject }) {
+export function StageStrip({ project }: { project: HelmProject }) {
   const api = useShell()
   const { t } = api
   const current = projectStage(project)

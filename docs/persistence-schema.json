@@ -406,7 +406,7 @@
       "kind": "event",
       "event": "agent/inbox/spliced",
       "surface": false,
-      "digest": "646c564c2596a237eb2655df5ede22b561bddcbadd2f6be0536b795dff5bef01",
+      "digest": "c03926bfdf7cb9bfccc48b3e458bf60dea148e96cd4cf0b354a4da6de0b7266f",
       "schema": {
         "root": 0,
         "nodes": [
@@ -505,7 +505,7 @@
                   "discriminator": "kind",
                   "unknownKinds": "preserve",
                   "attributionKinds": [
-                    "simin-memory",
+                    "helm-memory",
                     "tmux-context",
                     "user-question-reply"
                   ]
@@ -3120,7 +3120,7 @@
           },
           {
             "kind": "literal",
-            "value": "simin-memory"
+            "value": "helm-memory"
           },
           {
             "kind": "object",
@@ -6769,7 +6769,7 @@
       "kind": "event",
       "event": "developer/message",
       "surface": true,
-      "digest": "8affee56048020640031fad131d5f82fb0bd2656b69e19959418734fb293f0a5",
+      "digest": "8194f0d23abf379653248a909e2065232c48e28b6f57cb93ed247225cd558e16",
       "schema": {
         "root": 0,
         "nodes": [
@@ -6873,7 +6873,7 @@
                   "discriminator": "kind",
                   "unknownKinds": "preserve",
                   "attributionKinds": [
-                    "simin-memory",
+                    "helm-memory",
                     "tmux-context",
                     "user-question-reply"
                   ]
@@ -9488,7 +9488,7 @@
           },
           {
             "kind": "literal",
-            "value": "simin-memory"
+            "value": "helm-memory"
           },
           {
             "kind": "object",
@@ -12286,7 +12286,7 @@
       "kind": "event",
       "event": "session/title-llm-request",
       "surface": false,
-      "digest": "195d17195226942e8c14701a6ee4d76039e61158b8b58e8e4e936bbe3ddd375e",
+      "digest": "cc52116f5041360aac1e95c550cbe6882cb2a9d4771edf328759f4edce4daab1",
       "schema": {
         "root": 0,
         "nodes": [
@@ -12759,7 +12759,7 @@
                   "discriminator": "kind",
                   "unknownKinds": "preserve",
                   "attributionKinds": [
-                    "simin-memory",
+                    "helm-memory",
                     "tmux-context",
                     "user-question-reply"
                   ]
@@ -13888,7 +13888,7 @@
           },
           {
             "kind": "literal",
-            "value": "simin-memory"
+            "value": "helm-memory"
           },
           {
             "kind": "object",
@@ -15366,7 +15366,7 @@
                   "discriminator": "kind",
                   "unknownKinds": "preserve",
                   "attributionKinds": [
-                    "simin-memory",
+                    "helm-memory",
                     "tmux-context",
                     "user-question-reply"
                   ]
@@ -19372,7 +19372,7 @@
       "kind": "event",
       "event": "user/message",
       "surface": true,
-      "digest": "2acaa1618a615fe4e96d4bfeddba7fbdbc641537476aed36811149f2aac9ba90",
+      "digest": "4f2bd86822590f35a9ec15bb0a1c95220b4d2ed8574f54b40db12972e6ec2a9f",
       "schema": {
         "root": 0,
         "nodes": [
@@ -19446,7 +19446,7 @@
                   "discriminator": "kind",
                   "unknownKinds": "preserve",
                   "attributionKinds": [
-                    "simin-memory",
+                    "helm-memory",
                     "tmux-context",
                     "user-question-reply"
                   ]
@@ -21905,7 +21905,7 @@
           },
           {
             "kind": "literal",
-            "value": "simin-memory"
+            "value": "helm-memory"
           },
           {
             "kind": "object",
@@ -22816,6 +22816,11 @@
       ]
     },
     {
+      "digest": "0d4da28cc1f77f1b03909a8218369dfa59d7dc1cc5c79b0202f9db6109f65ead",
+      "names": [],
+      "sources": []
+    },
+    {
       "digest": "0e10d7c096b47e61defe372a5fc8bd37d835199410eac44367f95c45082498bd",
       "names": [],
       "sources": []
@@ -23012,11 +23017,6 @@
       "sources": []
     },
     {
-      "digest": "195d17195226942e8c14701a6ee4d76039e61158b8b58e8e4e936bbe3ddd375e",
-      "names": [],
-      "sources": []
-    },
-    {
       "digest": "1986c2664009c99155e44795676c887fa67f7c55cd2d5e6b648ff763e0ab033a",
       "names": [],
       "sources": []
@@ -23041,6 +23041,15 @@
       "sources": []
     },
     {
+      "digest": "1b0af9ebc613db5a8d70b271e4c83ac68ffe3265753e5046f8e355c62d4e0730",
+      "names": [
+        "packages/llm/llm/src/message.ts#DeveloperMessage"
+      ],
+      "sources": [
+        "packages/llm/llm/src/message.ts:157"
+      ]
+    },
+    {
       "digest": "1b5649238876e28811e80f10ec67a00c197ad3babd4ecc61a22b09064b88c597",
       "names": [],
       "sources": [
@@ -23059,11 +23068,6 @@
     },
     {
       "digest": "1c5a58f4599bd4a9711712551ffe2442a5e5fcd0758bafe630cc4ead850bdaa7",
-      "names": [],
-      "sources": []
-    },
-    {
-      "digest": "1c7afabd1a5e9b84c92e4612b95fefc201d7c5bce56b095f42b2572376ed6ca6",
       "names": [],
       "sources": []
     },
@@ -23275,6 +23279,11 @@
       "sources": []
     },
     {
+      "digest": "28fa20147f47d3db58fb9e04c41d303c3dc0405203027aa368d82b683f3410ef",
+      "names": [],
+      "sources": []
+    },
+    {
       "digest": "290f32bfd81ff85a8095886a8066fae06e885942b63a8bcd6a8d66d328445808",
       "names": [],
       "sources": []
@@ -23300,11 +23309,6 @@
       "sources": [
         "packages/llm/llm/src/types.ts:455"
       ]
-    },
-    {
-      "digest": "2acaa1618a615fe4e96d4bfeddba7fbdbc641537476aed36811149f2aac9ba90",
-      "names": [],
-      "sources": []
     },
     {
       "digest": "2aed07493b1c65b6d00de5586da1e743cf501684b9ad43a1765fb4007d4ea456",
@@ -23380,6 +23384,16 @@
       ]
     },
     {
+      "digest": "30017d9fb20f22aa4570614a2ec7aaf51d2fe2b950253bae2d207fd8db0e7f17",
+      "names": [],
+      "sources": []
+    },
+    {
+      "digest": "305574d61376cf614c2520ba4e5770ab3dbff806a6e3e64fb28e4464e2d2f05f",
+      "names": [],
+      "sources": []
+    },
+    {
       "digest": "30d5a537b296685770b1241c4b4bbde19d5a31ff81aa23df73fab5e90b8fc65f",
       "names": [
         "packages/session/session-title/src/types.ts#SessionTitleSource"
@@ -23435,6 +23449,11 @@
       ]
     },
     {
+      "digest": "33a0ea11dc3711b8aa8e068ba97f011443f80e7b513d91a9c3924b1cc63b7dfe",
+      "names": [],
+      "sources": []
+    },
+    {
       "digest": "34d1ab5c5df378186d6054b1a1beea9a41e41965d6f336f0bc0025c441a82e66",
       "names": [],
       "sources": []
@@ -23443,15 +23462,6 @@
       "digest": "35203ba7ad5ef6f97d556b85df20ae98f04f09c65748cecdf8eefdb8b6405ffc",
       "names": [],
       "sources": []
-    },
-    {
-      "digest": "357b67e539ee6e7fd0c371e8db2245a347053a64830bda1e6d725f6d644b2dd4",
-      "names": [
-        "packages/session/session-title-llm/src/index.ts#SessionTitleLlmRequestEventData"
-      ],
-      "sources": [
-        "packages/session/session-title-llm/src/index.ts:34"
-      ]
     },
     {
       "digest": "36d6a9a871d949ea4f3edd919d81d66aa69218bebef38899d2a1282c39420a1f",
@@ -23481,11 +23491,6 @@
       "sources": []
     },
     {
-      "digest": "37eb9e98e1c9bdcdcf2a65bfc48a3109f0c9fd79603528e9d0e116ebe6f14213",
-      "names": [],
-      "sources": []
-    },
-    {
       "digest": "383cf73ae4748e5beb281ae74857ba1ffb92ae01075b9fbf51af78b666007a8f",
       "names": [],
       "sources": []
@@ -23510,7 +23515,7 @@
       "digest": "39465ae9ce4df0b8ea32785b87c7711632e01c32ab2b43416ed437e76dc734ee",
       "names": [],
       "sources": [
-        "packages/bundle/web-app/src/simin-memory-agent.ts:34"
+        "packages/bundle/web-app/src/helm-memory-agent.ts:34"
       ]
     },
     {
@@ -23634,6 +23639,13 @@
       "sources": []
     },
     {
+      "digest": "428f6cbb67c6d6f0182b76d3fa0947a8f525b228fafda3a3833855cd61526a1f",
+      "names": [],
+      "sources": [
+        "packages/core/session/src/types.ts:311"
+      ]
+    },
+    {
       "digest": "42e0916e0dda5f6d1e7bb05d8514717147c036a79c9f36085683469516c1fd3f",
       "names": [],
       "sources": []
@@ -23680,6 +23692,11 @@
       "sources": [
         "packages/compaction/compaction-image-offload/src/projection.ts:25"
       ]
+    },
+    {
+      "digest": "47b60454e1a7d2f4f86f502522ad1d586b8f1c731571be8d86895bb1eb4c2e58",
+      "names": [],
+      "sources": []
     },
     {
       "digest": "47e5d84f1a93450a78c7f3954b43990d0f629af7c034a56313e5deb63e772c1b",
@@ -23772,11 +23789,6 @@
       ]
     },
     {
-      "digest": "4ca8dc94565b315b8393f221c6ad6facbf97e0a05fb6107c4631bbd48b8e0e3a",
-      "names": [],
-      "sources": []
-    },
-    {
       "digest": "4cd48f3e5108bd6ebedf7301c3638839b8b2b9db8dbd493974177fbdeb91a01b",
       "names": [
         "packages/api/session-controller/src/types.ts#SessionRequestId",
@@ -23830,11 +23842,6 @@
       ]
     },
     {
-      "digest": "4dd08631d38fa03751cd732f55917303c94f9177e70a367f92c8811254a63d69",
-      "names": [],
-      "sources": []
-    },
-    {
       "digest": "4e011753f8263f436efaabfbb3b4db53a98fc55342c5ded2daf7208b217be159",
       "names": [],
       "sources": []
@@ -23865,6 +23872,11 @@
     },
     {
       "digest": "4edec1b770e8ec4ce1220bf42edc5ac46713a1b48d4caa778dcfc98bad1f28a3",
+      "names": [],
+      "sources": []
+    },
+    {
+      "digest": "4f2bd86822590f35a9ec15bb0a1c95220b4d2ed8574f54b40db12972e6ec2a9f",
       "names": [],
       "sources": []
     },
@@ -24138,6 +24150,15 @@
       "sources": []
     },
     {
+      "digest": "61c2bdf8f1d2b108123e5f1ea181ec555416a955a92c6ae01b4c306ea4ef4247",
+      "names": [
+        "packages/session/session-title-llm/src/index.ts#SessionTitleLlmRequestEventData"
+      ],
+      "sources": [
+        "packages/session/session-title-llm/src/index.ts:34"
+      ]
+    },
+    {
       "digest": "6292bcbedaa97feaec5b48a03bb8144b581b93309d9d6c905f26da7a6a7a0a4f",
       "names": [],
       "sources": []
@@ -24153,24 +24174,12 @@
       "sources": []
     },
     {
-      "digest": "646c564c2596a237eb2655df5ede22b561bddcbadd2f6be0536b795dff5bef01",
-      "names": [],
-      "sources": []
-    },
-    {
       "digest": "6487b10ba7542f3c447b1e41a1c6a590b7bfafe0b9b66b49f34028da85bb970f",
       "names": [
         "packages/subagent/subagent/src/descriptor.ts#ContinuableSubagentDescriptorData"
       ],
       "sources": [
         "packages/subagent/subagent/src/descriptor.ts:72"
-      ]
-    },
-    {
-      "digest": "64a2084b9026a93c2ada653442bd12cfb32485ee70a7c41f00e791f2debd1142",
-      "names": [],
-      "sources": [
-        "packages/core/agent/src/types.ts:96"
       ]
     },
     {
@@ -24281,13 +24290,6 @@
       "names": [],
       "sources": [
         "packages/core/session/src/types.ts:330"
-      ]
-    },
-    {
-      "digest": "6bcae409e7c1ccd4d36a5ffe0e9632d71d4c40fc1e1ce95cbd8a6cd4fe4cb8dd",
-      "names": [],
-      "sources": [
-        "packages/core/session/src/types.ts:311"
       ]
     },
     {
@@ -24544,11 +24546,6 @@
       ]
     },
     {
-      "digest": "8041047994fc4b31e016102ebeba8a229544e352708e1fba4e08770763886869",
-      "names": [],
-      "sources": []
-    },
-    {
       "digest": "8064c03c87c357fd1575cb9395ce86e6dcbe2d275bf7717864a02cddf01827d5",
       "names": [
         "packages/llm/llm/src/types.ts#ContentBlock"
@@ -24580,6 +24577,11 @@
       "sources": [
         "packages/llm/llm/src/types.ts:68"
       ]
+    },
+    {
+      "digest": "8194f0d23abf379653248a909e2065232c48e28b6f57cb93ed247225cd558e16",
+      "names": [],
+      "sources": []
     },
     {
       "digest": "82470020b5bfcb1a843e2aa05602af7d37df99e82d01f015c7c589ba054fd89d",
@@ -24694,11 +24696,6 @@
       "sources": []
     },
     {
-      "digest": "8764569f5c0933e0e92af072aadf0441d852f1bfb640c63e778a392fcbf18ade",
-      "names": [],
-      "sources": []
-    },
-    {
       "digest": "87b1a33564b9a4d63b00988a524c12259243953aebb9c9a05127d87b27464df9",
       "names": [],
       "sources": []
@@ -24714,11 +24711,6 @@
       "sources": [
         "packages/llm/llm/src/types.ts:456"
       ]
-    },
-    {
-      "digest": "8a01d97930281c81cc753704c20487e53d7c25bd1b3cc529890ef289eaa976f2",
-      "names": [],
-      "sources": []
     },
     {
       "digest": "8a046b52331959aa3394680d6acbe09b8a5447c6b61375f263445bfcef19b7f1",
@@ -24750,11 +24742,6 @@
       "sources": []
     },
     {
-      "digest": "8affee56048020640031fad131d5f82fb0bd2656b69e19959418734fb293f0a5",
-      "names": [],
-      "sources": []
-    },
-    {
       "digest": "8bb8c3751a6ce64b61aba1ec7ae798c00a5803c4d868a0430873216c6569ed52",
       "names": [],
       "sources": [
@@ -24768,6 +24755,11 @@
     },
     {
       "digest": "8c627d7a45fa406cea879a3922105e27ed4c3c7966e264afaf11ea7a330f2dd1",
+      "names": [],
+      "sources": []
+    },
+    {
+      "digest": "8cba9bd1cbe0b7d2f261d632e1f86e3072707dc13d44493db4f8d4266c73cf92",
       "names": [],
       "sources": []
     },
@@ -24825,6 +24817,11 @@
     },
     {
       "digest": "904bf499d98be4a3a5f836fcac533b6c4899569b018071e6604e1d32657d00fd",
+      "names": [],
+      "sources": []
+    },
+    {
+      "digest": "9105ffcbc14835d34a908d32fe139cb2f2b6b4e20b194af7e5d721044c8f6a78",
       "names": [],
       "sources": []
     },
@@ -24894,6 +24891,11 @@
       "sources": []
     },
     {
+      "digest": "966ce2b19a6d1f414d611cd6432f819e34246e995c1ae4cce530ad23a741d034",
+      "names": [],
+      "sources": []
+    },
+    {
       "digest": "96bfb916a727cd4445a594df264c523fc039749a31bfed924b8cc7bb308a5bb0",
       "names": [],
       "sources": []
@@ -24912,6 +24914,15 @@
       "names": [],
       "sources": [
         "packages/sandbox/sandbox-policy/src/session-mode.ts:33"
+      ]
+    },
+    {
+      "digest": "9899167497427c72e76fa0a25326c7f35b45c3498f931e5d0b03af0cc00b6425",
+      "names": [
+        "packages/llm/llm/src/message.ts#Message"
+      ],
+      "sources": [
+        "packages/llm/llm/src/message.ts:196"
       ]
     },
     {
@@ -25055,15 +25066,6 @@
       "sources": []
     },
     {
-      "digest": "a1ffd6903a6d34c1b7b495da001fb77b5e41798a09f6af0e564a9c7f8d6c7ff1",
-      "names": [
-        "packages/llm/llm/src/message.ts#UserMessage"
-      ],
-      "sources": [
-        "packages/llm/llm/src/message.ts:162"
-      ]
-    },
-    {
       "digest": "a2066bd52f61218ba15b758def2641cc6a8bd3d4a594a488ee4c65be356d7e39",
       "names": [],
       "sources": []
@@ -25101,6 +25103,11 @@
       "sources": [
         "packages/experimental/agent-team/src/types.ts:234"
       ]
+    },
+    {
+      "digest": "a4253f810a1079ae03ba7c17682bad83deb96bb2dac56dfe09045cc7dee37334",
+      "names": [],
+      "sources": []
     },
     {
       "digest": "a6567ccb2e530606b775371eb4fa31468d72084339968e8b0440a516a23b39dc",
@@ -25315,12 +25322,12 @@
       ]
     },
     {
-      "digest": "b13831b334570034e3996379b17bafdb122dfd1493159a321a130d0fcfa26fa9",
+      "digest": "b14addca6567c8c76b9b69ab8b242c4b3407dcd9a5bd8aed65eed08b81741072",
       "names": [
-        "packages/llm/llm/src/message.ts#MessageSource"
+        "packages/llm/llm/src/message.ts#UserMessage"
       ],
       "sources": [
-        "packages/llm/llm/src/message.ts:136"
+        "packages/llm/llm/src/message.ts:162"
       ]
     },
     {
@@ -25432,11 +25439,6 @@
       ]
     },
     {
-      "digest": "b647e99d2486e651c2f95c8000dc855a8d9dc9d3c57db563e6fc046a23837693",
-      "names": [],
-      "sources": []
-    },
-    {
       "digest": "b6896938660a1dfe4ddd100fb3164d9f8fa57feeabfe37441a80106c9942697a",
       "names": [],
       "sources": []
@@ -25544,11 +25546,6 @@
       "sources": []
     },
     {
-      "digest": "bb399499ae993367d8c6256bc91273c593227a2cf32c6b4c87e19f9cb684b67b",
-      "names": [],
-      "sources": []
-    },
-    {
       "digest": "bb94f3217aa56c8876bbff0b8460d6a73cbead545659abb29e76cd0cf2cb92d6",
       "names": [],
       "sources": []
@@ -25572,6 +25569,11 @@
     },
     {
       "digest": "bf16d2e98a7f13894ded2cffe5ce857bf473954a0e3c0ed9bc7739e2e1c7b78a",
+      "names": [],
+      "sources": []
+    },
+    {
+      "digest": "c03926bfdf7cb9bfccc48b3e458bf60dea148e96cd4cf0b354a4da6de0b7266f",
       "names": [],
       "sources": []
     },
@@ -25693,6 +25695,18 @@
       "digest": "cbca49bde16b656d5b8fbe4a8a507769f7b594c6287782b809c03814941bc5e3",
       "names": [],
       "sources": []
+    },
+    {
+      "digest": "cc52116f5041360aac1e95c550cbe6882cb2a9d4771edf328759f4edce4daab1",
+      "names": [],
+      "sources": []
+    },
+    {
+      "digest": "ccdd970158d2ef1f2ff0f4d8af7c0142931d0eb6cddbded30dc34d3baa65c312",
+      "names": [],
+      "sources": [
+        "packages/core/agent/src/types.ts:96"
+      ]
     },
     {
       "digest": "cd186c309e2bef305705e1d324139240f5e681f4f6a957d6a25b0225f65560df",
@@ -26110,15 +26124,6 @@
       ]
     },
     {
-      "digest": "f1bd0ec5fa5d0e5f077640c84385eb2f48281348af225ad7342c8520cb6a738e",
-      "names": [
-        "packages/llm/llm/src/message.ts#DeveloperMessage"
-      ],
-      "sources": [
-        "packages/llm/llm/src/message.ts:157"
-      ]
-    },
-    {
       "digest": "f230c0b583e23b25ee0a61dbe4c05e95c1e2ae44b27939501eb9e03696f0c278",
       "names": [],
       "sources": []
@@ -26136,11 +26141,6 @@
       "sources": [
         "packages/llm/llm/src/types.ts:98"
       ]
-    },
-    {
-      "digest": "f301b5a49cbba7707ea14d4f262fdae8fb3c5b95c46c636e7aeb0415b66f650c",
-      "names": [],
-      "sources": []
     },
     {
       "digest": "f311671e07bc7fa645a0b6597de9966b97147956565296ba76a36543801b66c5",
@@ -26201,6 +26201,15 @@
       "sources": []
     },
     {
+      "digest": "f7448cfdde67d52895a389b4758083d24f9538c8b11e2c0f4e0477d1d844c120",
+      "names": [
+        "packages/llm/llm/src/message.ts#MessageSource"
+      ],
+      "sources": [
+        "packages/llm/llm/src/message.ts:136"
+      ]
+    },
+    {
       "digest": "f789af5ab844827eb5a4f357c0afae1eeed108c6c22d8ca1a56e586b349a7c85",
       "names": [],
       "sources": []
@@ -26209,15 +26218,6 @@
       "digest": "f88f1b7b6bb733f685f5fb6a8744a5db9199fa53c90463ea1a33bad51153671d",
       "names": [],
       "sources": []
-    },
-    {
-      "digest": "f9004b8da343b8fbc1d0546f65cf8f45d4bc4378b19809f3a825054b00493354",
-      "names": [
-        "packages/llm/llm/src/message.ts#Message"
-      ],
-      "sources": [
-        "packages/llm/llm/src/message.ts:196"
-      ]
     },
     {
       "digest": "f90eb4ab2d3897bc20c521a038e3119d581f791ec974b1a0004f63a8ab9e232d",

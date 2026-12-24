@@ -1,11 +1,11 @@
 /** Trash: removed documents with preview, restore and permanent deletion. */
-import { siminRequest } from '../simin-api.ts'
-import type { SiminTrash } from '../simin-api.ts'
-import { plainName, shortDate } from '../simin-model.ts'
+import { helmRequest } from '../helm-api.ts'
+import type { HelmTrash } from '../helm-api.ts'
+import { plainName, shortDate } from '../helm-model.ts'
 import { useShell } from '../shell-api.ts'
-import { Icon, cx } from '../SiminIcons.tsx'
-import { PageHead } from '../SiminWidgets.tsx'
-import css from '../SiminShell.module.css'
+import { Icon, cx } from '../HelmIcons.tsx'
+import { PageHead } from '../HelmWidgets.tsx'
+import css from '../HelmShell.module.css'
 
 /**
  * Render the trash tab.
@@ -14,8 +14,8 @@ import css from '../SiminShell.module.css'
 export function TrashPage() {
   const api = useShell()
   const { t, snapshot } = api
-  const restore = (item: SiminTrash): void => {
-    void siminRequest('/aipm/mutate', { op: 'restore', id: item.id, version: item.version })
+  const restore = (item: HelmTrash): void => {
+    void helmRequest('/aipm/mutate', { op: 'restore', id: item.id, version: item.version })
       .then(async () => { api.notifyKey('restored'); await api.refresh() })
       .catch((error: unknown) => { api.notify(api.errorText(error)) })
   }

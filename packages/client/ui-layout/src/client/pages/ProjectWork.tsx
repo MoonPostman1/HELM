@@ -3,22 +3,22 @@ import { useEffect, useRef, useState } from 'react'
 import { ChatSlot } from '../ChatHost.tsx'
 import { ComposerControls } from '../ComposerControls.tsx'
 import { openRequirements } from '../HelmPanels.tsx'
-import { Icon, Orb, cx } from '../SiminIcons.tsx'
-import { PageHead, Reading } from '../SiminWidgets.tsx'
+import { Icon, Orb, cx } from '../HelmIcons.tsx'
+import { PageHead, Reading } from '../HelmWidgets.tsx'
 import { useShell } from '../shell-api.ts'
-import { siminVersion } from '../simin-api.ts'
-import type { SiminProject } from '../simin-api.ts'
-import { isRequirementsDocument, openProposalsFor } from '../simin-model.ts'
+import { helmVersion } from '../helm-api.ts'
+import type { HelmProject } from '../helm-api.ts'
+import { isRequirementsDocument, openProposalsFor } from '../helm-model.ts'
 import { docTab } from '../tabs-state.ts'
 import type { HelmSection } from '../tabs-state.ts'
 import { PaperCard, RecordList } from './ProjectFolderPage.tsx'
 import { DraftActions } from './WorkTools.tsx'
-import css from '../SiminShell.module.css'
+import css from '../HelmShell.module.css'
 import split from './DocView.module.css'
 import ui from './WorkTools.module.css'
 
 const tests = ['helm.test1','helm.test2','helm.test3'] as const
-function Brief({ project, file, version, verify }: { project: SiminProject; file: string; version: string; verify: boolean }) {
+function Brief({ project, file, version, verify }: { project: HelmProject; file: string; version: string; verify: boolean }) {
   const api = useShell()
   const { t } = api
   const [text, setText] = useState<string>()
@@ -29,7 +29,7 @@ function Brief({ project, file, version, verify }: { project: SiminProject; file
   useEffect(() => {
     let current = true
     setError('')
-    void siminVersion(project.name,file,version).then(content => {
+    void helmVersion(project.name,file,version).then(content => {
       if (current) setText(content)
     }).catch((cause: unknown) => { if (current) setError(api.errorText(cause)) })
     return () => { current = false }
@@ -62,7 +62,7 @@ function Brief({ project, file, version, verify }: { project: SiminProject; file
   </>
 }
 
-function Delivery({ project, verify }: { project: SiminProject; verify: boolean }) {
+function Delivery({ project, verify }: { project: HelmProject; verify: boolean }) {
   const api = useShell()
   const { t } = api
   const [selection, select] = useState('')
@@ -88,7 +88,7 @@ function Delivery({ project, verify }: { project: SiminProject; verify: boolean 
   </div>
 }
 
-function Discussion({ project, section, close }: { project: SiminProject; section: HelmSection; close: () => void }) {
+function Discussion({ project, section, close }: { project: HelmProject; section: HelmSection; close: () => void }) {
   const api = useShell()
   const { t } = api
   const current = useRef(api)
@@ -116,7 +116,7 @@ function Discussion({ project, section, close }: { project: SiminProject; sectio
 }
 
 /** Render a project section next to its native main thread. */
-export function ProjectWork({ project, section }: { project: SiminProject; section: HelmSection }) {
+export function ProjectWork({ project, section }: { project: HelmProject; section: HelmSection }) {
   const api = useShell()
   const { t } = api
   const [discuss, setDiscuss] = useState(() => window.innerWidth > 760)

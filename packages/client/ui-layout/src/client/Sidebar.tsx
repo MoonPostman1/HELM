@@ -1,25 +1,25 @@
 /** Aside-style sidebar: new conversation, pinned tiles, projects, conversations, open tabs and the account footer. */
 import { useMemo, useState } from 'react'
-import type { SiminProject } from './simin-api.ts'
-import { chatRow, chatRows, isRequirementsDocument, plainName, projectUpdatedAt } from './simin-model.ts'
+import type { HelmProject } from './helm-api.ts'
+import { chatRow, chatRows, isRequirementsDocument, plainName, projectUpdatedAt } from './helm-model.ts'
 import { useShell } from './shell-api.ts'
-import type { SiminIconName } from './SiminIcons.tsx'
-import { Icon, Orb, cx } from './SiminIcons.tsx'
+import type { HelmIconName } from './HelmIcons.tsx'
+import { Icon, Orb, cx } from './HelmIcons.tsx'
 import { openRequirements } from './HelmPanels.tsx'
 import { fileIcon, tabInfo } from './tab-info.ts'
-import type { SiminTabInfo } from './tab-info.ts'
+import type { HelmTabInfo } from './tab-info.ts'
 import { docTab, parseTab } from './tabs-state.ts'
-import type { SiminTabKey } from './tabs-state.ts'
-import css from './SiminShell.module.css'
+import type { HelmTabKey } from './tabs-state.ts'
+import css from './HelmShell.module.css'
 
 const VISIBLE_CHATS = 5
 
-function TileIcon({ info }: { info: SiminTabInfo }) {
+function TileIcon({ info }: { info: HelmTabInfo }) {
   if (info.icon === 'orb') return <Orb size="sm" />
   const style = info.color === undefined ? undefined : { background: info.color }
   return <span className={css.tileIcon} style={style}><Icon name={info.icon} size={13} /></span>
 }
-function RowIcon({ info }: { info: SiminTabInfo }) {
+function RowIcon({ info }: { info: HelmTabInfo }) {
   return info.icon === 'orb' ? <Orb size="xs" /> : <Icon name={info.icon} size={15} />
 }
 
@@ -39,11 +39,11 @@ export function Sidebar({ expanded, toggleFolder, onCollapse, newChat }: {
   const [allChats, setAllChats] = useState(false)
   const chats = useMemo(() => chatRows(sessions, snapshot), [sessions, snapshot])
   const active = tabs.active
-  const info = (key: SiminTabKey): SiminTabInfo | null => tabInfo(key, snapshot, sessions, t, api.drafts)
+  const info = (key: HelmTabKey): HelmTabInfo | null => tabInfo(key, snapshot, sessions, t, api.drafts)
   const pinTiles = pins.flatMap((key) => { const item = info(key); return item === null ? [] : [{ key, item }] })
-  const folder = (project: SiminProject) => {
+  const folder = (project: HelmProject) => {
     const isOpen = expanded.includes(project.name)
-    const projectKey: SiminTabKey = `project:${project.name}`
+    const projectKey: HelmTabKey = `project:${project.name}`
     return <div key={project.path}>
       <button type="button" className={cx(css.row, active === projectKey && css.rowOn)} title={project.name} aria-expanded={isOpen} onClick={() => { toggleFolder(project.name) }}>
         <Icon name="folder" size={15} /><span className={css.rowName}>{project.name}</span><span className={css.rowMeta}>{project.files.length}</span><Icon name="chevD" size={13} className={cx(css.chev, isOpen && css.chevOpen)} />
@@ -71,9 +71,9 @@ export function Sidebar({ expanded, toggleFolder, onCollapse, newChat }: {
   for (const chat of chats) {
     if (chat.project && !lastChat.has(chat.project)) lastChat.set(chat.project, chat.updatedAt)
   }
-  const updated = (item: SiminProject) => Math.max(projectUpdatedAt(item), lastChat.get(item.name) ?? 0)
+  const updated = (item: HelmProject) => Math.max(projectUpdatedAt(item), lastChat.get(item.name) ?? 0)
   const recent = [...snapshot.projects].sort((a, b) => updated(b) - updated(a)).slice(0, 3)
-  const nav = (icon: SiminIconName, label: string, onClick: () => void, selected = false, count = 0) =>
+  const nav = (icon: HelmIconName, label: string, onClick: () => void, selected = false, count = 0) =>
     <button type="button" className={cx(css.navRow, selected && css.navOn)} aria-current={selected ? 'page' : undefined}
       title={label} aria-label={label} onClick={onClick}>
       <Icon name={icon} size={16} /><span className={css.rowName}>{label}</span>
@@ -140,7 +140,7 @@ export function Sidebar({ expanded, toggleFolder, onCollapse, newChat }: {
         <div className={css.sectionHead}><span>{t('side.chats')}</span></div>
         {chats.length === 0 && <p className={css.sideEmpty}>{t('side.noChats')}</p>}
         {chats.slice(0, allChats ? chats.length : VISIBLE_CHATS).map((row) => {
-          const key: SiminTabKey = `chat:${row.id}`
+          const key: HelmTabKey = `chat:${row.id}`
           const title = row.role === 'main' && row.project !== undefined ? t('tab.mainThread', { project: row.project }) : row.title
           return <button key={row.id} type="button" className={cx(css.row, active === key && css.rowOn)} title={title} onClick={() => { open(key) }}>
             <span className={css.rowName}>{title}</span>{row.running && <span className={css.liveDot} />}

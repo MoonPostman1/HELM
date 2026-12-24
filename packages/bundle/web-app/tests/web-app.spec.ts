@@ -134,7 +134,7 @@ describe('web-app runtime glue', () => {
 
   it('keeps configured project roots separate through Loader-mounted routes and disposes those routes', async () => {
     stageDist()
-    const parent = mkdtempSync(join(tmpdir(), 'simin-roots-'))
+    const parent = mkdtempSync(join(tmpdir(), 'helm-roots-'))
     onTestFinished(() =>{  rmSync(parent, { recursive: true, force: true }) })
     const mounts = []
     for (const name of ['first', 'second']) {

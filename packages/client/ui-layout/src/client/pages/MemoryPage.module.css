@@ -1,4 +1,4 @@
-/* Long-term memory surfaces (prototypes/simin-v3: .mempage, .memrow, .pc-mem, .cbtn.memb). Memory purple is reserved for memory marks. Tokens come from the enclosing .shell or .menu. */
+/* Long-term memory surfaces (prototypes/helm-v3: .mempage, .memrow, .pc-mem, .cbtn.memb). Memory purple is reserved for memory marks. Tokens come from the enclosing .shell or .menu. */
 .page { max-width: 880px; margin: 0 auto; padding: 18px 36px 64px; }
 .toggles { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .swl { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }

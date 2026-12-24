@@ -52,8 +52,8 @@ it('offers LZX_remember in an existing document session and keeps project memori
   const host = await launchWebScaffold()
   const workspaceCwd = join(host.workspaceCwd, 'projects', '演练')
   const file = '问题定义卡.md'
-  const memory = join(workspaceCwd, '.simin', 'memory.md')
-  const previous = '# 记忆\n\n## 约束\n\n- 只能查询本人余额 <!-- simin:{"id":"prior","source":"对话","at":5} -->\n'
+  const memory = join(workspaceCwd, '.helm', 'memory.md')
+  const previous = '# 记忆\n\n## 约束\n\n- 只能查询本人余额 <!-- helm:{"id":"prior","source":"对话","at":5} -->\n'
   const note = '请假申请需要本人确认'
   let browser: Browser | undefined
   const requests: string[] = []
@@ -78,7 +78,7 @@ it('offers LZX_remember in an existing document session and keeps project memori
     yield { type: 'finish', reason: { kind: 'stop' } }
   })
   try {
-    await mkdir(join(workspaceCwd, '.simin'), { recursive: true })
+    await mkdir(join(workspaceCwd, '.helm'), { recursive: true })
     await writeFile(memory, previous)
     await writeFile(join(workspaceCwd, file), '# 问题定义卡\n\n> 待补充\n')
     const session = await seedSession({ ...host, workspaceCwd }, documentFixture(), 'helm-memory-e2e')
@@ -87,8 +87,8 @@ it('offers LZX_remember in an existing document session and keeps project memori
     page.setDefaultTimeout(9000)
     await page.addInitScript(({ cwd, file, session }) => {
       const active = 'doc:演练/' + file
-      localStorage.setItem('aipm.simin.tabs.v1', JSON.stringify({ active, tabs: [active], hist: [], fwd: [] }))
-      localStorage.setItem('aipm.simin.docSessions.v1', JSON.stringify({ [cwd + '\n' + file]: session }))
+      localStorage.setItem('aipm.helm.tabs.v1', JSON.stringify({ active, tabs: [active], hist: [], fwd: [] }))
+      localStorage.setItem('aipm.helm.docSessions.v1', JSON.stringify({ [cwd + '\n' + file]: session }))
     }, { cwd: workspaceCwd, file, session })
     await page.goto(host.authenticatedUrl)
     await page.locator('[data-doc-mode]').waitFor()
@@ -96,7 +96,7 @@ it('offers LZX_remember in an existing document session and keeps project memori
       const dismiss = page.getByRole('button', { name: label, exact: true }).first()
       if (await dismiss.isVisible()) await dismiss.click()
     }
-    const chat = page.locator('[data-simin-chat-slot]')
+    const chat = page.locator('[data-helm-chat-slot]')
     const composer = chat.locator('[contenteditable=true]').first()
     await composer.fill('请把演练约束加入项目记忆')
     await composer.press('Enter')
@@ -104,7 +104,7 @@ it('offers LZX_remember in an existing document session and keeps project memori
     expect(requests).toHaveLength(2)
     expect(requests[0]).toContain('只能查询本人余额')
     expect(requests[0]).toContain('"name":"LZX_remember"')
-    expect(requests[0]).not.toContain('simin_remember')
+    expect(requests[0]).not.toContain('helm_remember')
     expect(requests[1]).toContain('已提交为项目记忆建议')
     expect(await readFile(memory, 'utf8')).toBe(previous)
     await chat.locator('[data-chat-running]').waitFor({ state: 'hidden' })
@@ -175,12 +175,12 @@ it('reviews a real write over an edited draft and recovers a stopped request wit
     }
     await page.addInitScript(({ cwd, file, session }) => {
       const active = 'doc:演练/' + file
-      localStorage.setItem('aipm.simin.tabs.v1', JSON.stringify({ active, tabs: [active], hist: [], fwd: [] }))
-      localStorage.setItem('aipm.simin.docSessions.v1', JSON.stringify({ [cwd + '\n' + file]: session }))
-      localStorage.setItem('aipm.simin.preferences.v1', JSON.stringify({ remember: true, reduced: true }))
+      localStorage.setItem('aipm.helm.tabs.v1', JSON.stringify({ active, tabs: [active], hist: [], fwd: [] }))
+      localStorage.setItem('aipm.helm.docSessions.v1', JSON.stringify({ [cwd + '\n' + file]: session }))
+      localStorage.setItem('aipm.helm.preferences.v1', JSON.stringify({ remember: true, reduced: true }))
     }, { cwd: workspaceCwd, file, session })
     const button = (name: string) => page.getByRole('button', { name, exact: true }).first()
-    const composer = page.locator('[data-simin-chat-slot] [contenteditable=true]').first()
+    const composer = page.locator('[data-helm-chat-slot] [contenteditable=true]').first()
     const editor = page.getByRole('textbox', { name: '文档 Markdown' })
     const wait = page.locator('[data-review-wait]')
     const checkActions = async () => {
@@ -218,7 +218,7 @@ it('reviews a real write over an edited draft and recovers a stopped request wit
       }
       await page.getByText('上次保存尚未完成，预览已保留').waitFor()
       expect(await readFile(path, 'utf8')).toBe(original)
-      const chat = page.locator('[data-simin-chat-slot]')
+      const chat = page.locator('[data-helm-chat-slot]')
       await expect.poll(() => chat.getByText('文件修改请求', { exact: true }).count()).toBe(2)
       expect(await chat.getByText('已写入文件', { exact: true }).count()).toBe(0)
       await page.setViewportSize({ width: 430, height: 850 })
@@ -286,17 +286,17 @@ it('keeps replies, edits and project files separate while adapting live document
     }
     await page.addInitScript(({ cwd, file, session }) => {
       const active = 'doc:业务中台/' + file
-      localStorage.setItem('aipm.simin.tabs.v1', JSON.stringify({ active, tabs: [active], hist: [], fwd: [] }))
-      localStorage.setItem('aipm.simin.docSessions.v1', JSON.stringify({ [cwd + '\n' + file]: session }))
-      localStorage.setItem('aipm.simin.preferences.v1', JSON.stringify({ remember: true, reduced: true }))
+      localStorage.setItem('aipm.helm.tabs.v1', JSON.stringify({ active, tabs: [active], hist: [], fwd: [] }))
+      localStorage.setItem('aipm.helm.docSessions.v1', JSON.stringify({ [cwd + '\n' + file]: session }))
+      localStorage.setItem('aipm.helm.preferences.v1', JSON.stringify({ remember: true, reduced: true }))
     }, { cwd: workspaceCwd, file, session })
     const button = (name: string) => page.getByRole('button', { name, exact: true }).first()
     const tab = (name: string) => page.getByRole('tab', { name, exact: true })
-    const chat = page.locator('[data-simin-chat-slot]')
+    const chat = page.locator('[data-helm-chat-slot]')
     const workspace = page.locator('[data-doc-mode]')
     const composer = chat.locator('[contenteditable=true]').first()
     const noOverflow = async () => {
-      await expect.poll(() => workspace.evaluate(el => [...el.querySelectorAll('table, th, td, dd, dl, [data-conversation-scroll], [data-simin-chat-host], article, aside, [role="tabpanel"]')]
+      await expect.poll(() => workspace.evaluate(el => [...el.querySelectorAll('table, th, td, dd, dl, [data-conversation-scroll], [data-helm-chat-host], article, aside, [role="tabpanel"]')]
         .filter(node => node.clientWidth && node.scrollWidth > node.clientWidth + 1).map(node => node.tagName))).toEqual([])
     }
     try {

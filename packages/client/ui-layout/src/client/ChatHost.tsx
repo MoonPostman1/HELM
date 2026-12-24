@@ -33,8 +33,8 @@ export function ChatHostProvider({ chat, className, parkClassName, children }: {
   return <ChatHostContext.Provider value={value}>
     {children}
     {/* The wrapper owns exactly one child, so React never inserts a sibling relative to a moved host. */}
-    <div ref={setPark} className={parkClassName} data-simin-chat-park="">
-      <div ref={setHost} className={className} data-simin-chat-host=""><MarkdownLayoutProvider value={layout}>{chat}</MarkdownLayoutProvider></div>
+    <div ref={setPark} className={parkClassName} data-helm-chat-park="">
+      <div ref={setHost} className={className} data-helm-chat-host=""><MarkdownLayoutProvider value={layout}>{chat}</MarkdownLayoutProvider></div>
     </div>
   </ChatHostContext.Provider>
 }
@@ -64,5 +64,5 @@ export function ChatSlot({ className, layout = null }: { className?: string | un
       if (host.parentNode === element) park.appendChild(host)
     }
   }, [owner])
-  return <div ref={ref} className={className} data-simin-chat-slot="" />
+  return <div ref={ref} className={className} data-helm-chat-slot="" />
 }

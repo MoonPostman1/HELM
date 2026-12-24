@@ -124,11 +124,11 @@ afterEach(() => {
   document.title = originalTitle
 })
 
-describe('Simin AppFrame', () => {
+describe('HELM AppFrame', () => {
   it('mounts one workbench over the existing conversation and preserves the native settings host', () => {
     const b = mountFrame()
     expect(b.frame.style.gridTemplateColumns).toBe('minmax(0px, 1fr)')
-    expect(b.frame.querySelector('[data-simin-page]')).not.toBeNull()
+    expect(b.frame.querySelector('[data-helm-page]')).not.toBeNull()
     expect(b.slotCalls.find(call => call.key === 'main')?.options?.entryKey).toBe('conversation')
     expect(b.sidebarOwner()).toEqual({ collapsed: false, width: 220 })
     expect(b.getByTestId('sidebar-content').parentElement?.className).toContain('nativeHost')
@@ -138,7 +138,7 @@ describe('Simin AppFrame', () => {
   it('mounts the conversation once inside the shell-owned conversation host', () => {
     const b = mountFrame()
     expect(b.getAllByTestId('main-content')).toHaveLength(1)
-    expect(b.getByTestId('main-content').closest('[data-simin-chat-host]')).not.toBeNull()
+    expect(b.getByTestId('main-content').closest('[data-helm-chat-host]')).not.toBeNull()
   })
   it('keeps frame-wide overlays and bottom content available', () => {
     const b = mountFrame()
@@ -147,10 +147,10 @@ describe('Simin AppFrame', () => {
   })
   it('switches registered main panels without replacing the shell', () => {
     const b = mountFrame()
-    const shell = b.frame.querySelector('[data-simin-page]')
+    const shell = b.frame.querySelector('[data-helm-page]')
     act(() => { b.instance.actions.selectPanel('plugins' as MainPanelId) })
     expect(b.slotCalls.findLast(call => call.key === 'main')?.options?.entryKey).toBe('plugins')
-    expect(b.frame.querySelector('[data-simin-page]')).toBe(shell)
+    expect(b.frame.querySelector('[data-helm-page]')).toBe(shell)
   })
   it('sizes the preserved Agent detail panel from the measured frame', () => {
     const b = mountFrame()

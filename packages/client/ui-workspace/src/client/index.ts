@@ -320,7 +320,7 @@ export function apply(ctx: Context): void {
     let navigation = 0
     let disposed = false
     let searching: AbortController | undefined
-    const key = 'aipm.simin.sessions.v1'
+    const key = 'aipm.helm.sessions.v1'
     const remembered = (): Record<string, unknown> => {
       try {
         const value: unknown = JSON.parse(localStorage.getItem(key) ?? '{}')

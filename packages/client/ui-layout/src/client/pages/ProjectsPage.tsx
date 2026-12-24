@@ -1,9 +1,9 @@
 /** Projects overview: the v1 black folder cards with name, stage and update date. */
-import { projectStage, projectUpdatedAt, shortDate, stageKey } from '../simin-model.ts'
+import { projectStage, projectUpdatedAt, shortDate, stageKey } from '../helm-model.ts'
 import { useShell } from '../shell-api.ts'
-import { Icon } from '../SiminIcons.tsx'
-import { FolderArt, PageHead } from '../SiminWidgets.tsx'
-import css from '../SiminShell.module.css'
+import { Icon } from '../HelmIcons.tsx'
+import { FolderArt, PageHead } from '../HelmWidgets.tsx'
+import css from '../HelmShell.module.css'
 
 /**
  * Render the projects tab.

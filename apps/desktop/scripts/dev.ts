@@ -11,7 +11,7 @@ import { developmentRuntimeDirectory, resolveDesktopBuildTarget } from './deskto
 import { prepareDevelopmentProject } from './development-project.ts'
 import { prepareDevelopmentApp } from './development-app.ts'
 import { preparePrimaryRuntime } from './prepare-primary-runtime.ts'
-import { prepareSiminData, siminDataDirectory, siminDataPaths } from './simin-data.mjs'
+import { prepareHelmData, helmDataDirectory, helmDataPaths } from './helm-data.mjs'
 
 const APP_ROOT = resolve(import.meta.dirname, '..')
 const REPOSITORY_ROOT = resolve(APP_ROOT, '..', '..')
@@ -64,17 +64,17 @@ async function launchElectron(): Promise<void> {
   const mainPort = debugPort('DSH_DESKTOP_MAIN_INSPECT_PORT', 9229)
   const rendererPort = debugPort('DSH_DESKTOP_RENDERER_DEBUG_PORT', 9222)
   const hostPort = debugPort('DSH_DESKTOP_HOST_INSPECT_PORT', 9230)
-  const dataDir = siminDataDirectory()
+  const dataDir = helmDataDirectory()
   const data = process.env.DSH_HOME === undefined || process.env.DSH_DESKTOP_USER_DATA_DIR === undefined
-    ? prepareSiminData({ dataDir, legacyDir: DEVELOPMENT_ROOT })
-    : { status: 'explicit', ...siminDataPaths(dataDir) }
+    ? prepareHelmData({ dataDir, legacyDir: DEVELOPMENT_ROOT })
+    : { status: 'explicit', ...helmDataPaths(dataDir) }
   const home = resolve(process.env.DSH_HOME ?? data.home)
   const userData = resolve(process.env.DSH_DESKTOP_USER_DATA_DIR ?? data.userData)
-  const memoryDir = resolve(process.env.SIMIN_MEMORY_DIR ?? data.memory)
+  const memoryDir = resolve(process.env.HELM_MEMORY_DIR ?? data.memory)
   const environment: NodeJS.ProcessEnv = {
     ...process.env,
     DSH_HOME: home,
-    SIMIN_MEMORY_DIR: memoryDir,
+    HELM_MEMORY_DIR: memoryDir,
     DSH_DESKTOP_PRIMARY_RUNTIME_DIR: process.env.DSH_DESKTOP_PRIMARY_RUNTIME_DIR ?? developmentRuntimeDirectory(),
     DSH_DESKTOP_HOST_INSPECT_PORT: String(hostPort),
     DSH_DESKTOP_OPEN_DEVTOOLS: process.env.DSH_DESKTOP_OPEN_DEVTOOLS ?? '1',
@@ -84,7 +84,7 @@ async function launchElectron(): Promise<void> {
   delete environment.ELECTRON_RUN_AS_NODE
   console.log(`desktop development: DSH_HOME=${home}`)
   console.log(`desktop development: userData=${userData}`)
-  console.log(`desktop development: SIMIN_MEMORY_DIR=${memoryDir} (data ${data.status})`)
+  console.log(`desktop development: HELM_MEMORY_DIR=${memoryDir} (data ${data.status})`)
   console.log(`desktop development: inspectors main=${String(mainPort)}, renderer=${String(rendererPort)}, host=${String(hostPort)}`)
   if (process.platform === 'darwin') {
     const executable = prepareDevelopmentApp({ electron, appRoot: APP_ROOT, directory: DEVELOPMENT_ROOT, home, userData, memoryDir,

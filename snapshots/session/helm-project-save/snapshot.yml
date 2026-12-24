@@ -1,0 +1,11 @@
+version: 1
+scenario: helm-project-save
+profile: headless
+composition: helm
+recording: authored
+header:
+  class: helm
+  pin: true
+  toolSchemasSource: text-turn
+workspace:
+  final: true
