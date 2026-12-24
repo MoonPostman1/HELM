@@ -23,7 +23,7 @@ export function TopBar({ onBack, onForward, onToggleSidebar }: { onBack: () => v
       <button type="button" className={css.iconButton} aria-label={t('top.forward')} title={t('top.forward')} disabled={!tabs.fwd.length} onClick={onForward}><Icon name="chevR" /></button>
     </>}
     {!home && <div className={css.topTitle}>
-      {tab && 'project' in tab && <><button type="button" className={css.breadcrumb} onClick={event => { api.navigate(`project:${tab.project}`, event) }}>{tab.project}</button><Icon name="chevR" size={12} /></>}
+      {tab && 'project' in tab && <><button type="button" className={css.breadcrumb} onClick={(event) => { api.navigate(`project:${tab.project}`, event) }}>{tab.project}</button><Icon name="chevR" size={12} /></>}
       <span className={css.topTab}><b>{section}</b></span>
     </div>}
     <span className={css.topDrag} />

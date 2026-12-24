@@ -23,7 +23,7 @@ export function MethodsPage() {
     <PageHead title={t('tab.methods')} lead={t('map.intro')}><ProjectChoice project={project} change={setProject} /></PageHead>
     <div className={ui.stack}>{phases.map((phase, index) => <section key={phase.label}>
       <h3 className={ui.group}><span className={ui.number}>{String(index + 1).padStart(2, '0')}</span>{t(phase.label)}</h3>
-      <div className={ui.grid}>{phase.commands.map(method => {
+      <div className={ui.grid}>{phase.commands.map((method) => {
         const command = '/aipm-' + method
         const name = t(`map.${method}`)
         return <button type="button" key={method} className={ui.tile} onClick={() => { discuss(project, command + ' ' + t('map.request', { name })) }}>

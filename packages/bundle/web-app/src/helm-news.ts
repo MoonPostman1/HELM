@@ -36,7 +36,7 @@ export function parseHelmFeed(xml: string, source: string): NewsItem[] {
   }).parse(xml) as { rss?: { channel?: { item?: Entry[] } }; feed?: { entry?: Entry[] } }
   if (!root.rss?.channel && !root.feed) throw new Error('invalidFeed')
   const items = root.rss?.channel?.item ?? root.feed?.entry ?? []
-  return items.slice(0, 24).flatMap(row => {
+  return items.slice(0, 24).flatMap((row) => {
     const link: unknown = Array.isArray(row.link) ? row.link[0] : row.link
     const url = safeLink(link && typeof link === 'object' && '@_href' in link ? link['@_href'] : link)
     const title = asString(row.title).replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'").slice(0, 250)

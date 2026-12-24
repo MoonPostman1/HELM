@@ -30,8 +30,8 @@ export function WeeklyPage() {
     <div className={ui.stack}>
       <section className={ui.box}>
         <div className={ui.row}>
-          <ProjectChoice all project={project} disabled={busy} change={name => { setProject(name); setCount(undefined); setReport('') }} />
-          <select aria-label={t('tab.weekly')} disabled={busy} className={ui.input} value={previous ? 'previous' : 'current'} onChange={event => { setPrevious(event.target.value === 'previous'); setReport(''); setCount(undefined) }}>
+          <ProjectChoice all project={project} disabled={busy} change={(name) => { setProject(name); setCount(undefined); setReport('') }} />
+          <select aria-label={t('tab.weekly')} disabled={busy} className={ui.input} value={previous ? 'previous' : 'current'} onChange={(event) => { setPrevious(event.target.value === 'previous'); setReport(''); setCount(undefined) }}>
             <option value="current">{t('brief.current')}</option><option value="previous">{t('brief.previous')}</option>
           </select>
           <span className={css.spacer} />
@@ -42,7 +42,7 @@ export function WeeklyPage() {
       </section>
       {count !== undefined && <section className={ui.box}>
         <div className={ui.row}><h3>{t('brief.edit')}</h3><Tag tone="accent">{t('brief.count', { count })}</Tag></div>
-        <textarea aria-label={t('brief.edit')} value={report} onChange={event => { setReport(event.target.value) }} className={ui.area} rows={15} />
+        <textarea aria-label={t('brief.edit')} value={report} onChange={(event) => { setReport(event.target.value) }} className={ui.area} rows={15} />
         <DraftActions project={project} title={t('tab.weekly')} value={report} prompt={t('brief.prompt')} />
       </section>}
     </div>

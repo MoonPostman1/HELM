@@ -110,55 +110,55 @@ export function Sidebar({ expanded, toggleFolder, onCollapse, newChat }: {
           {tools}
         </nav>
         <div className={css.navTitle}>{t('helm.recent')}
-          <button type="button" className={css.iconButton} aria-label={t('side.newProject')} title={t('side.newProject')} onClick={() => { api.begin({kind:'create'}) }}><Icon name="plus" size={14} /></button>
+          <button type="button" className={css.iconButton} aria-label={t('side.newProject')} title={t('side.newProject')} onClick={() => { api.begin({ kind:'create' }) }}><Icon name="plus" size={14} /></button>
         </div>
         <nav className={css.recent}>
           {recent.map(item => <div key={item.path}>{nav('folder',item.name,() => { open(`project:${item.name}`) })}</div>)}
-          {recent.length === 0 && !api.loading && <button type="button" className={css.navRow} onClick={() => { api.begin({kind:'create'}) }}><Icon name="plus" />{t('create')}</button>}
+          {recent.length === 0 && !api.loading && <button type="button" className={css.navRow} onClick={() => { api.begin({ kind:'create' }) }}><Icon name="plus" />{t('create')}</button>}
         </nav>
       </>}
       <details className={css.legacy}>
         <summary><Icon name="chevR" size={13} />{t('helm.quick')}</summary>
         <div className={css.pins}>
-        {pinTiles.map(({ key, item }) => <div key={key} className={cx(css.pin, active === key && css.pinOn)}>
-          <button type="button" className={css.pinButton} title={item.title} aria-label={item.title} onClick={() => { open(key) }}><TileIcon info={item} /></button>
-          {key === 'inbox' && inbox.count > 0 && <span className={css.badge}>{inbox.count}</span>}
-          <button type="button" className={css.unpin} title={t('side.unpin')} aria-label={t('side.unpin')} onClick={() => { api.unpin(key) }}><Icon name="x" size={9} /></button>
-        </div>)}
-        <button type="button" className={cx(css.pin, css.pinAdd)} title={t('side.pinAdd')} aria-label={t('side.pinAdd')} onClick={() => { api.pin(active) }}><Icon name="plus" size={16} /></button>
-      </div>
-      <div className={css.section}>
-        <div className={css.sectionHead}>
-          <button type="button" className={cx(css.sectionLink, active === 'projects' && css.sectionLinkOn)} onClick={() => { open('projects') }}>{t('side.projects')}</button>
-          <span className={css.spacer} />
-          <button type="button" className={cx(css.iconButton, css.iconButtonSm, css.sectionAction)} aria-label={t('create')} title={t('side.newProject')} onClick={() => { api.begin({ kind: 'create' }) }}><Icon name="plus" size={14} /></button>
+          {pinTiles.map(({ key, item }) => <div key={key} className={cx(css.pin, active === key && css.pinOn)}>
+            <button type="button" className={css.pinButton} title={item.title} aria-label={item.title} onClick={() => { open(key) }}><TileIcon info={item} /></button>
+            {key === 'inbox' && inbox.count > 0 && <span className={css.badge}>{inbox.count}</span>}
+            <button type="button" className={css.unpin} title={t('side.unpin')} aria-label={t('side.unpin')} onClick={() => { api.unpin(key) }}><Icon name="x" size={9} /></button>
+          </div>)}
+          <button type="button" className={cx(css.pin, css.pinAdd)} title={t('side.pinAdd')} aria-label={t('side.pinAdd')} onClick={() => { api.pin(active) }}><Icon name="plus" size={16} /></button>
         </div>
-        {snapshot.projects.length === 0 && !api.loading && <p className={css.sideEmpty}>{t('side.noProjects')}</p>}
-        {snapshot.projects.map(folder)}
-      </div>
-      <div className={css.section}>
-        <div className={css.sectionHead}><span>{t('side.chats')}</span></div>
-        {chats.length === 0 && <p className={css.sideEmpty}>{t('side.noChats')}</p>}
-        {chats.slice(0, allChats ? chats.length : VISIBLE_CHATS).map((row) => {
-          const key: HelmTabKey = `chat:${row.id}`
-          const title = row.role === 'main' && row.project !== undefined ? t('tab.mainThread', { project: row.project }) : row.title
-          return <button key={row.id} type="button" className={cx(css.row, active === key && css.rowOn)} title={title} onClick={() => { open(key) }}>
-            <span className={css.rowName}>{title}</span>{row.running && <span className={css.liveDot} />}
-          </button>
-        })}
-        {chats.length > VISIBLE_CHATS && <button type="button" className={cx(css.row, css.mutedRow)} onClick={() => { setAllChats(!allChats) }}><span className={css.rowName}>{t(allChats ? 'side.less' : 'side.more')}</span></button>}
-      </div>
-      <div className={css.section}>
-        <div className={css.sectionHead}><span>{t('side.tabs')}</span></div>
-        {tabs.tabs.map((key) => {
-          const item = info(key)
-          if (item === null) return null
-          return <div key={key} className={cx(css.row, css.tabRow, active === key && css.rowOn)}>
-            <button type="button" className={css.tabOpen} title={item.title} onClick={() => { open(key) }}><RowIcon info={item} /><span className={css.rowName}>{item.title}</span></button>
-            <button type="button" className={css.tabClose} title={t('side.closeTab')} aria-label={t('side.closeTab')} onClick={() => { api.close(key) }}><Icon name="x" size={12} /></button>
+        <div className={css.section}>
+          <div className={css.sectionHead}>
+            <button type="button" className={cx(css.sectionLink, active === 'projects' && css.sectionLinkOn)} onClick={() => { open('projects') }}>{t('side.projects')}</button>
+            <span className={css.spacer} />
+            <button type="button" className={cx(css.iconButton, css.iconButtonSm, css.sectionAction)} aria-label={t('create')} title={t('side.newProject')} onClick={() => { api.begin({ kind: 'create' }) }}><Icon name="plus" size={14} /></button>
           </div>
-        })}
-      </div>
+          {snapshot.projects.length === 0 && !api.loading && <p className={css.sideEmpty}>{t('side.noProjects')}</p>}
+          {snapshot.projects.map(folder)}
+        </div>
+        <div className={css.section}>
+          <div className={css.sectionHead}><span>{t('side.chats')}</span></div>
+          {chats.length === 0 && <p className={css.sideEmpty}>{t('side.noChats')}</p>}
+          {chats.slice(0, allChats ? chats.length : VISIBLE_CHATS).map((row) => {
+            const key: HelmTabKey = `chat:${row.id}`
+            const title = row.role === 'main' && row.project !== undefined ? t('tab.mainThread', { project: row.project }) : row.title
+            return <button key={row.id} type="button" className={cx(css.row, active === key && css.rowOn)} title={title} onClick={() => { open(key) }}>
+              <span className={css.rowName}>{title}</span>{row.running && <span className={css.liveDot} />}
+            </button>
+          })}
+          {chats.length > VISIBLE_CHATS && <button type="button" className={cx(css.row, css.mutedRow)} onClick={() => { setAllChats(!allChats) }}><span className={css.rowName}>{t(allChats ? 'side.less' : 'side.more')}</span></button>}
+        </div>
+        <div className={css.section}>
+          <div className={css.sectionHead}><span>{t('side.tabs')}</span></div>
+          {tabs.tabs.map((key) => {
+            const item = info(key)
+            if (item === null) return null
+            return <div key={key} className={cx(css.row, css.tabRow, active === key && css.rowOn)}>
+              <button type="button" className={css.tabOpen} title={item.title} onClick={() => { open(key) }}><RowIcon info={item} /><span className={css.rowName}>{item.title}</span></button>
+              <button type="button" className={css.tabClose} title={t('side.closeTab')} aria-label={t('side.closeTab')} onClick={() => { api.close(key) }}><Icon name="x" size={12} /></button>
+            </div>
+          })}
+        </div>
       </details>
     </div>
     <div className={css.sideFoot}>

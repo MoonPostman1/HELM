@@ -29,7 +29,7 @@ function Brief({ project, file, version, verify }: { project: HelmProject; file:
   useEffect(() => {
     let current = true
     setError('')
-    void helmVersion(project.name,file,version).then(content => {
+    void helmVersion(project.name,file,version).then((content) => {
       if (current) setText(content)
     }).catch((cause: unknown) => { if (current) setError(api.errorText(cause)) })
     return () => { current = false }
@@ -49,13 +49,13 @@ function Brief({ project, file, version, verify }: { project: HelmProject; file:
   return <>
     {verify && <div className={ui.box}>
       {tests.map((label,i) => <label key={label} className={ui.check}>
-        <input type="checkbox" checked={checked[i] ?? false} onChange={event => {
+        <input type="checkbox" checked={checked[i] ?? false} onChange={(event) => {
           const next = checked.slice()
           next[i] = event.target.checked
           setChecked(next)
         }} />{t(label)}
       </label>)}
-      <textarea className={css.verifyNotes} rows={4} aria-label={t('helm.notesTitle')} placeholder={t('helm.notes')} value={notes} onChange={event => { setNotes(event.target.value) }} />
+      <textarea className={css.verifyNotes} rows={4} aria-label={t('helm.notesTitle')} placeholder={t('helm.notes')} value={notes} onChange={(event) => { setNotes(event.target.value) }} />
     </div>}
     <DraftActions project={project.name} title={title} value={lines.join('\n\n')} prompt={t('helm.refine')} />
     <div className={css.briefPaper}><Reading text={lines.join('\n\n')} t={t} /></div>
@@ -67,12 +67,14 @@ function Delivery({ project, verify }: { project: HelmProject; verify: boolean }
   const { t } = api
   const [selection, select] = useState('')
   const files = project.documents
-  const file = files.includes(selection) ? selection : files.find(isRequirementsDocument) ?? files.find(name => project.docs[name]?.final) ?? files[0]
+  const file = files.includes(selection)
+    ? selection
+    : files.find(isRequirementsDocument) ?? files.find(name => project.docs[name]?.final) ?? files[0]
   const meta = file ? project.docs[file] : undefined
   const pending = file && openProposalsFor(api.snapshot.proposals, project.name, file).length > 0
   return <div className={ui.stack}>
     {file && <label className={ui.row}>{t('helm.source')}
-      <select className={ui.input} value={file} onChange={event => { select(event.target.value) }}>
+      <select className={ui.input} value={file} onChange={(event) => { select(event.target.value) }}>
         {files.map(name => <option key={name} value={name}>{name}</option>)}
       </select>
     </label>}
@@ -109,9 +111,9 @@ function Discussion({ project, section, close }: { project: HelmProject; section
     </div>
     {api.chatStatus === 'error' ? <div className={css.notice}>{t('workspaceError')}<button type="button" className={css.btn} onClick={() => { api.retryChat(); retry(attempt + 1) }}>{t('retry')}</button></div>
       : !ready ? <div className={css.chatLoading}><span className={css.spinner} /></div>
-      : <div className={split.dchat}><div className={split.dchatBody}><ChatSlot className={css.chatSlot} /></div>
-        <div className={split.dfoot}><ComposerControls project={project.name} /></div>
-      </div>}
+        : <div className={split.dchat}><div className={split.dchatBody}><ChatSlot className={css.chatSlot} /></div>
+          <div className={split.dfoot}><ComposerControls project={project.name} /></div>
+        </div>}
   </aside>
 }
 

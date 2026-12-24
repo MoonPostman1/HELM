@@ -20,7 +20,7 @@ export function AutomationsPage() {
   const [preview, setPreview] = useState('')
   useEffect(() => {
     const controller = new AbortController()
-    void command<IntegrationState>('state', {}, controller.signal).then(value => { if (!controller.signal.aborted) setState(value) })
+    void command<IntegrationState>('state', {}, controller.signal).then((value) => { if (!controller.signal.aborted) setState(value) })
       .catch((cause: unknown) => { if (!controller.signal.aborted) setError(problem(t, cause)) })
     return () => { controller.abort() }
   }, [t])
@@ -41,7 +41,7 @@ export function AutomationsPage() {
       <p className={ui.note}>{t('auto.safe')}</p>
       {error && <div role="alert" className={ui.warning}>{error}</div>}
       {!state && !error && <div className={css.empty}><span className={css.spinner} /></div>}
-      {state && jobs.map(key => {
+      {state && jobs.map((key) => {
         const item = state.jobs[key]
         if (!item) return null
         const name = t(`auto.${key}`)
@@ -53,7 +53,7 @@ export function AutomationsPage() {
               <p className={ui.hint}>{t(`auto.${key}Hint`)}</p>
             </div>
             <select className={ui.input} value={item.level ?? 'draft'} aria-label={name + ' · ' + t('auto.level')} disabled={!!busy}
-              onChange={event => {
+              onChange={(event) => {
                 const level = event.target.value
                 if (level === 'manual' || level === 'remind' || level === 'draft' || level === 'auto') {
                   void update('schedule', key, level !== 'manual' && item.enabled, item.time, level)
@@ -62,10 +62,10 @@ export function AutomationsPage() {
               {(['manual','remind','draft','auto'] as const).map(level => <option key={level} value={level}>{t(`auto.${level}`)}</option>)}
             </select>
             <input type="time" aria-label={name + ' · ' + t('auto.when')} className={ui.input} disabled={!!busy} value={item.time}
-              onChange={event => { if (event.target.value) void update('schedule', key, item.enabled, event.target.value) }} />
+              onChange={(event) => { if (event.target.value) void update('schedule', key, item.enabled, event.target.value) }} />
             <label className={ui.check}>
               <input type="checkbox" role="switch" checked={item.enabled} disabled={!!busy || item.level === 'manual'}
-                aria-label={name} onChange={event => { void update('schedule', key, event.target.checked, item.time) }} />
+                aria-label={name} onChange={(event) => { void update('schedule', key, event.target.checked, item.time) }} />
               {t(item.enabled ? 'auto.on' : 'auto.off')}
             </label>
             <button type="button" className={css.btn} disabled={!!busy} onClick={() => { void update('run', key) }}>{t(busy === 'run' + key ? 'kit.busy' : 'auto.run')}</button>

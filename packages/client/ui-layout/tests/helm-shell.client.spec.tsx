@@ -367,7 +367,10 @@ describe('HELM local feeds and timers', () => {
     expect(await screen.findAllByRole('switch')).toHaveLength(5)
     const enable = screen.getByRole('switch', { name: '晨间简报' }) as HTMLInputElement
     expect(enable.checked).toBe(false)
-    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ ...fixture, jobs: { ...jobs, morning: { ...jobs.morning, enabled: true } } }) })
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ ...fixture, jobs: { ...jobs, morning: { ...jobs.morning, enabled: true } } }),
+    })
     fireEvent.click(enable)
     await waitFor(() => { expect(enable.checked).toBe(true) })
     expect(JSON.parse(fetchMock.mock.calls.at(-1)?.[1]?.body)).toMatchObject({ op: 'schedule', enabled: true, time: '09:00', job: 'morning' })

@@ -46,7 +46,7 @@ export async function helmReport(work: ReportSources, now: Date, scope = '', mor
     const records = await work.records.list(project.name)
     if (!morning) {
       const docs = await work.docs.summary(project.name)
-      add('已定稿', project.documents.flatMap(name => {
+      add('已定稿', project.documents.flatMap((name) => {
         const doc = docs[name]
         return doc?.final && doc.finalizedAt && inWeek(doc.finalizedAt)
           ? [name + ' ' + (doc.ver ?? '') + (doc.dirty ? '（另有未定稿修改）' : '')] : []

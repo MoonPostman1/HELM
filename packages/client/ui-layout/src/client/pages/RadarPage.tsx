@@ -26,7 +26,7 @@ export function RadarPage() {
 
   useEffect(() => {
     const controller = new AbortController()
-    void command<IntegrationState>('state', {}, controller.signal).then(value => {
+    void command<IntegrationState>('state', {}, controller.signal).then((value) => {
       if (controller.signal.aborted) return
       setState(value)
       setKeywords(value.keywords)
@@ -71,13 +71,13 @@ export function RadarPage() {
           <div className={ui.row}>
             <h3>{t('feed.source')}</h3>
             {feeds.map(([key, name]) => <label className={ui.check} key={key}>
-              <input type="checkbox" disabled={busy} checked={checked.includes(key)} onChange={event => {
+              <input type="checkbox" disabled={busy} checked={checked.includes(key)} onChange={(event) => {
                 setChecked(event.target.checked ? [...checked, key] : checked.filter(item => item !== key))
               }} />{name}</label>)}
           </div>
           <div className={ui.grid}>
-            <label className={ui.field}>{t('feed.terms')}<input className={ui.input} disabled={busy} value={keywords} maxLength={300} placeholder={t('feed.termsHint')} onChange={event => { setKeywords(event.target.value); setOnly(false) }} /></label>
-            <label className={ui.field}>{t('feed.git')}<textarea rows={2} className={ui.area} disabled={busy} value={repos} placeholder={t('feed.gitHint')} onChange={event => { setRepos(event.target.value) }} /></label>
+            <label className={ui.field}>{t('feed.terms')}<input className={ui.input} disabled={busy} value={keywords} maxLength={300} placeholder={t('feed.termsHint')} onChange={(event) => { setKeywords(event.target.value); setOnly(false) }} /></label>
+            <label className={ui.field}>{t('feed.git')}<textarea rows={2} className={ui.area} disabled={busy} value={repos} placeholder={t('feed.gitHint')} onChange={(event) => { setRepos(event.target.value) }} /></label>
           </div>
           <div className={ui.row}>
             <span className={ui.hint}>{t('feed.max')}</span><span className={css.spacer} />
@@ -96,7 +96,7 @@ export function RadarPage() {
           </div>
           {!state.news.length ? <p className={ui.hint}>{t(state.jobs.radar.last ? 'kit.empty' : 'feed.empty')}</p>
             : only && !hits.length ? <p className={ui.hint}>{t('feed.none')}</p> : null}
-          <div className={ui.list}>{(only ? hits : state.news).map(item => {
+          <div className={ui.list}>{(only ? hits : state.news).map((item) => {
             const saved = scope?.records.evidence.some(row => row.source === item.url)
             return <article key={item.url} className={ui.item}>
               <div className={ui.heading}>

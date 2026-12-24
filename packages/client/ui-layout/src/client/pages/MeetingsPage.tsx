@@ -25,7 +25,7 @@ export function MeetingsPage() {
   const [kind, setKind] = useState<'calendar' | 'minutes'>('calendar')
   useEffect(() => {
     const controller = new AbortController()
-    void command<Connection>('auth', {}, controller.signal).then(result => { if (!controller.signal.aborted) setConnection(result) })
+    void command<Connection>('auth', {}, controller.signal).then((result) => { if (!controller.signal.aborted) setConnection(result) })
       .catch((cause: unknown) => { if (!controller.signal.aborted) setError(problem(t, cause)) })
     return () => { controller.abort() }
   }, [t])
@@ -68,7 +68,7 @@ export function MeetingsPage() {
         {!loggedIn && <p className={ui.note}>{t('meet.setup')}</p>}
         <div className={ui.row}>
           <select className={ui.input} aria-label={t('meet.range')} value={days} disabled={!!busy}
-            onChange={event => { setDays(event.target.value === '30' ? 30 : 7); setAgenda(undefined); setError('') }}>
+            onChange={(event) => { setDays(event.target.value === '30' ? 30 : 7); setAgenda(undefined); setError('') }}>
             <option value="7">{t('meet.week')}</option>
             <option value="30">{t('meet.month')}</option>
           </select>
@@ -79,7 +79,10 @@ export function MeetingsPage() {
         {agenda && <div className={ui.list}>
           {agenda.rows.length === 0 && <p className={ui.hint}>{t('meet.empty')}</p>}
           {agenda.rows.map((row, index) => <div className={ui.item} key={index}>
-            <div className={ui.heading}><b>{row.title}</b>{row.at > 0 && <p className={ui.hint}>{new Date(row.at).toLocaleString()}</p>}</div>
+            <div className={ui.heading}>
+              <b>{row.title}</b>
+              {row.at > 0 && <p className={ui.hint}>{new Date(row.at).toLocaleString()}</p>}
+            </div>
             {kind === 'minutes' && row.token && <button type="button" className={css.btnSm} disabled={!!busy}
               onClick={() => { void load('detail', row.token) }}>{t('meet.load')}</button>}
             <button type="button" className={css.btnSm} onClick={() => { api.copy(row.title) }}>{t('copy')}</button>
@@ -89,7 +92,7 @@ export function MeetingsPage() {
       </section>
       <section className={ui.box}>
         <h3>{t('meet.notes')}</h3>
-        <textarea aria-label={t('meet.notes')} placeholder={t('meet.input')} className={ui.area} rows={10} value={notes} onChange={event => { setNotes(event.target.value) }} />
+        <textarea aria-label={t('meet.notes')} placeholder={t('meet.input')} className={ui.area} rows={10} value={notes} onChange={(event) => { setNotes(event.target.value) }} />
         <DraftActions meeting project={project} value={notes} title={t('meet.name')} prompt={t('meet.prompt')} />
       </section>
     </div>

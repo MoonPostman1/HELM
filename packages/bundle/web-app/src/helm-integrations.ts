@@ -159,7 +159,7 @@ export class HelmIntegrations {
       } catch (cause: unknown) {
         error = cause instanceof HelmFileError ? cause.code : 'io'
       }
-      return await this.update(state => {
+      return await this.update((state) => {
         const outcome = scheduled ? config.jobs[key].level ?? 'auto' : 'manual'
         if (output && outcome !== 'draft') { state.news = output.news; state.failed = output.failed }
         Object.assign(state.jobs[key], { last: now.getTime(), error, result, outcome })
@@ -175,7 +175,7 @@ export class HelmIntegrations {
   async notices(now = new Date()): Promise<{ job: Job; outcome: Level; last: number; failed: boolean }[]> {
     try {
       const state = await this.read()
-      return names.flatMap(job => {
+      return names.flatMap((job) => {
         const { outcome, last, error } = state.jobs[job]
         return outcome && outcome !== 'manual' && last && localDay(new Date(last)) === localDay(now)
           ? [{ job, outcome, last, failed: !!error }] : []
@@ -213,7 +213,7 @@ export class HelmIntegrations {
         const { time, enabled } = data
         if (typeof enabled !== 'boolean' || !isTime(time)) throw new HelmFileError('invalidData')
         if (data.level !== undefined && !isLevel(data.level)) throw new HelmFileError('invalidData')
-        return this.update(state => {
+        return this.update((state) => {
           const previous = state.jobs[key].level
           const level = isLevel(data.level) ? data.level : enabled && previous === 'manual' ? 'draft' : previous
           Object.assign(state.jobs[key], { enabled: enabled && level !== 'manual', time, level })
@@ -224,7 +224,7 @@ export class HelmIntegrations {
         const words = data.keywords
         if (this.busy.has('radar')) throw new HelmFileError('jobBusy', 409)
         if (typeof words !== 'string' || words.length > 300) throw new HelmFileError('invalidData')
-        return this.update(state => {
+        return this.update((state) => {
           if (JSON.stringify(sources) !== JSON.stringify(state.sources)) {
             state.news = []
             state.failed = []

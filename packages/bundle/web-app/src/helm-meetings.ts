@@ -101,7 +101,7 @@ export async function helmMeetings(kind: 'calendar' | 'minutes', now = new Date(
     '--as', 'user', ...windowFor(now, days)]))
   const items = data.items ?? data.events ?? data.minutes ?? data.event_list
   if (!Array.isArray(items) && items !== null) throw new HelmFileError('larkFailed')
-  const rows = list(items).slice(0, 100).flatMap(item => {
+  const rows = list(items).slice(0, 100).flatMap((item) => {
     const entry = obj(item)
     const row = { ...entry, ...obj(entry.minute), ...obj(entry.event) }
     const token = text(row.minute_token ?? row.token)
@@ -109,7 +109,7 @@ export async function helmMeetings(kind: 'calendar' | 'minutes', now = new Date(
     if (!title || row.status === 'cancelled') return []
     return [{ title, at: timestamp(row.start_time ?? row.start ?? row.create_time ?? row.timestamp ?? row.start_time_ms) ||
       (kind === 'minutes' ? minuteDate(row.meta_data) : 0),
-      token: kind === 'minutes' && TOKEN.test(token) ? token : '' }]
+    token: kind === 'minutes' && TOKEN.test(token) ? token : '' }]
   })
   return { rows, more: data.has_more === true || list(items).length > 100 }
 }
@@ -120,16 +120,19 @@ export async function helmMeetings(kind: 'calendar' | 'minutes', now = new Date(
  * @param read - Account-scoped CLI reader.
  * @returns Summary, actions and any read error per meeting.
  */
-export async function helmMinute(tokens: string[], read: ReadCli = readCli): Promise<{ title: string; summary: string; todos: string[]; error: string }[]> {
+export async function helmMinute(
+  tokens: string[],
+  read: ReadCli = readCli,
+): Promise<{ title: string; summary: string; todos: string[]; error: string }[]> {
   if (!tokens.length || tokens.length > 5 || tokens.some(value => !TOKEN.test(value))) throw new HelmFileError('invalidData')
   const data = payload(await read(['minutes', '+detail', '--as', 'user', '--minute-tokens', tokens.join(','), '--summary', '--todo']))
   const entries = list(data.minutes)
   if (!entries.length) throw new HelmFileError('larkFailed')
-  return entries.map(entry => {
+  return entries.map((entry) => {
     const row = obj(entry)
     const artifacts = obj(row.artifacts)
     const summary = text(artifacts.summary).slice(0, 10_000)
-    const todos = list(artifacts.todos).map(value => {
+    const todos = list(artifacts.todos).map((value) => {
       const item = obj(value)
       return (text(value) || text(item.content ?? item.text ?? item.todo ?? item.title ?? item.description)).slice(0, 800)
     }).filter(Boolean).slice(0, 25)

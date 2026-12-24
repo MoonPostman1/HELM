@@ -128,7 +128,7 @@ it('reads CLI search title lines without excerpts and keeps month and week windo
 it('accepts empty calendar arrays and excludes cancelled events', async () => {
   const empty = await helmMeetings('calendar', new Date(), async () => ({ ok: true, data: [] }))
   expect(empty.rows).toEqual([])
-  const entries = await helmMeetings('calendar', new Date(), async args => {
+  const entries = await helmMeetings('calendar', new Date(), async (args) => {
     expect(args.slice(0, 4)).toEqual(['calendar', '+agenda', '--as', 'user'])
     return { ok: true, data: [{ summary: '评审', start_time: { timestamp: '1760000000' } }, { status: 'cancelled', summary: '已取消' }] }
   })
@@ -155,16 +155,16 @@ it('tests the selected saved route with a fixed short request and hides upstream
 it('reminds without fetching Feishu and respects per-task scheduling choices', async () => {
   const api = work.integrations
   const now = new Date(2026, 11, 17, 19)
-  await api.command({op: 'schedule', job: 'minutes', time:'18:00', enabled:true, level:'remind'})
-  await api.command({op: 'schedule', job: 'weekly', time:'17:00', enabled:true, level:'manual'})
+  await api.command({ op: 'schedule', job: 'minutes', time:'18:00', enabled:true, level:'remind' })
+  await api.command({ op: 'schedule', job: 'weekly', time:'17:00', enabled:true, level:'manual' })
   await api.tick(now)
-  expect(await api.notices(now)).toEqual([{job:'minutes',outcome:'remind',last:now.getTime(),failed:false}])
+  expect(await api.notices(now)).toEqual([{ job:'minutes',outcome:'remind',last:now.getTime(),failed:false }])
   expect(await api.notices(new Date(2026, 11, 18))).toEqual([])
-  expect(await api.command({op:'state'})).toMatchObject({jobs:{
-    minutes:{level:'remind',result:expect.stringContaining('未执行任务')},
-    weekly:{enabled:false},changes:{level:'draft',enabled:false},
-  }})
-  await expect(api.command({op:'schedule',job:'minutes',enabled:true,time:'18:00',level:'unsupported'})).rejects.toMatchObject({code:'invalidData'})
+  expect(await api.command({ op:'state' })).toMatchObject({ jobs:{
+    minutes:{ level:'remind',result:expect.stringContaining('未执行任务') },
+    weekly:{ enabled:false },changes:{ level:'draft',enabled:false },
+  } })
+  await expect(api.command({ op:'schedule',job:'minutes',enabled:true,time:'18:00',level:'unsupported' })).rejects.toMatchObject({ code:'invalidData' })
 })
 
 it('detects changes against the retained text without modifying the draft', async () => {
@@ -172,7 +172,7 @@ it('detects changes against the retained text without modifying the draft', asyn
   const saved = await work.files.save('测试','PRD.md','原始范围',null)
   await work.docs.finalize('测试','PRD.md',saved.version)
   await work.files.save('测试','PRD.md','新的范围',saved.version)
-  const result = await work.integrations.command({op:'run', job:'changes'})
-  expect(result).toMatchObject({jobs:{changes:{outcome:'manual',result:expect.stringContaining('+ 新的范围\n- 原始范围')}}})
+  const result = await work.integrations.command({ op:'run', job:'changes' })
+  expect(result).toMatchObject({ jobs:{ changes:{ outcome:'manual',result:expect.stringContaining('+ 新的范围\n- 原始范围') } } })
   expect((await work.files.read('测试','PRD.md')).markdown).toBe('新的范围')
 })

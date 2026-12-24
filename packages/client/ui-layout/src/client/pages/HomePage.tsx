@@ -25,8 +25,8 @@ function ResumeWork() {
   const target = proposal
     ? { title: proposal.project + ' · ' + plainName(proposal.file), sub: t('inbox.proposalSub', { project: proposal.project }), cta: t('helm.review'), go: () => { open(docTab(proposal.project, proposal.file)) } }
     : resume ? { title: chat.project ? chat.project + ' · ' + chat.title : chat.title, sub: chat.running ? t('helm.active') : t('helm.recentFile', { date: shortDate(chat.updatedAt) }), cta: t('helm.continue'), go: () => { open(`chat:${chat.id}`) } }
-    : doc ? { title: doc.project.name + ' · ' + plainName(doc.file.name), sub: doc.file.preview || t('helm.recentFile', { date: shortDate(doc.file.modifiedAt) }), cta: t('helm.open'), go: () => { open(docTab(doc.project.name, doc.file.name)) } }
-    : { title: t('helm.start'), sub: t('helm.newHint'), cta: t('side.newProject'), go: () => { begin({ kind:'create' }) } }
+      : doc ? { title: doc.project.name + ' · ' + plainName(doc.file.name), sub: doc.file.preview || t('helm.recentFile', { date: shortDate(doc.file.modifiedAt) }), cta: t('helm.open'), go: () => { open(docTab(doc.project.name, doc.file.name)) } }
+        : { title: t('helm.start'), sub: t('helm.newHint'), cta: t('side.newProject'), go: () => { begin({ kind:'create' }) } }
   return <section className={css.resume}>
     {(chat || doc || proposal) && <div className={css.resumeHead}>{t('helm.resume')}</div>}
     <button type="button" className={css.resumeItem} onClick={target.go}>
@@ -72,7 +72,7 @@ export function HomePage() {
       <button type="button" className={css.chip} onClick={() => { if (linkedProject) openRequirements(api,linkedProject); else api.panel('write') }}><Icon name="edit" size={15} />{t('helm.write')}</button>
     </div>
     {api.snapshot.notices && <div className={css.taskAlerts}>
-      {api.snapshot.notices.map(({job,outcome,failed}) => <button key={job} type="button" className={css.btnSm} onClick={() => { api.open('automations') }}>
+      {api.snapshot.notices.map(({ job,outcome,failed }) => <button key={job} type="button" className={css.btnSm} onClick={() => { api.open('automations') }}>
         <Icon name="clock" size={13} />{t(`auto.${job}`)} · {t(failed ? 'auto.issue' : outcome === 'remind' ? 'auto.due' : outcome === 'draft' ? 'auto.ready' : 'auto.done')}
       </button>)}
     </div>}

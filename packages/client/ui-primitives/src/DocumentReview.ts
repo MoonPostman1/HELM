@@ -23,7 +23,11 @@ export const DocumentReviewProvider = Reviews.Provider
  * @param end - Turn end, omitted for the live clock.
  * @returns completed waiting time in milliseconds and the earliest outstanding request.
  */
-export function useDocumentReview(sessionId: string, start?: number, end?: number): { waited: number; pending: DocumentReview | undefined } {
+export function useDocumentReview(
+  sessionId: string,
+  start?: number,
+  end?: number,
+): { waited: number; pending: DocumentReview | undefined } {
   const reviews = useContext(Reviews)
   return useMemo(() => {
     let through = start

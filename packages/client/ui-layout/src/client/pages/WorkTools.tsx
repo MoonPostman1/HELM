@@ -27,11 +27,14 @@ export function problem(t: HelmTranslate, cause: unknown): string {
   return t('kit.alert')
 }
 export function ProjectChoice({ project, change, all = false, disabled = false }: {
-  project: string; change: (project: string) => void; all?: boolean; disabled?: boolean
+  project: string
+  change: (project: string) => void
+  all?: boolean
+  disabled?: boolean
 }) {
   const { snapshot, t } = useShell()
   return <label className={ui.row}>{t('kit.project')}
-    <select disabled={disabled} className={ui.input} value={project} onChange={event => { change(event.target.value) }}>
+    <select disabled={disabled} className={ui.input} value={project} onChange={(event) => { change(event.target.value) }}>
       <option value="">{t(all ? 'kit.all' : 'kit.home')}</option>
       {snapshot.projects.map(row => <option key={row.name} value={row.name}>{row.name}</option>)}
     </select>
@@ -49,7 +52,11 @@ export function useDiscuss() {
 
 /** Explicit, create-only save. Reusing a name refuses instead of replacing the previous draft. */
 export function DraftActions({ project, title, value, prompt, meeting = false }: {
-  project: string; title: string; value: string; prompt: string; meeting?: boolean
+  project: string
+  title: string
+  value: string
+  prompt: string
+  meeting?: boolean
 }) {
   const api = useShell()
   const { t } = api
@@ -76,7 +83,7 @@ export function DraftActions({ project, title, value, prompt, meeting = false }:
       <span className={ui.hint}>{t('kit.confirm')}</span>
     </div>
     {project ? <div className={ui.row}>
-      <input aria-label={t('kit.filename')} className={ui.input} value={name} onChange={event => { setName(event.target.value); setError('') }} />
+      <input aria-label={t('kit.filename')} className={ui.input} value={name} onChange={(event) => { setName(event.target.value); setError('') }} />
       <button type="button" className={css.btn} disabled={busy || !value.trim() || !name.trim()} onClick={() => { void save() }}>{t('kit.save')}</button>
     </div> : null}
     {error && <div className={ui.warning} role="alert">{error}</div>}
