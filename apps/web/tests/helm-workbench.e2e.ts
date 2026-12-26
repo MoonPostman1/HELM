@@ -28,7 +28,7 @@ it('keeps home text separate from the PRD and saves a brief only from a finalize
     await button('全部工具').click()
     await dialog.getByRole('button',{ name:/方法地图/u }).click()
     await page.locator('[data-helm-page="methods"]').waitFor()
-    expect(await page.locator('button').filter({ hasText:'/aipm-' }).count()).toBe(10)
+    expect(await page.locator('button').filter({ hasText:'/aipm-' }).count()).toBe(13)
     await button('搜索 ⌘K').click()
     await dialog.getByRole('textbox').fill('研发任务')
     await dialog.getByRole('option', { name: '研发任务' }).click()

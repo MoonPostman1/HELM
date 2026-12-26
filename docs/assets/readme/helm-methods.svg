@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="490" viewBox="0 0 1200 490" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">按手头的问题选择产品方法</title>
+  <desc id="desc">HELM 按发现与验证、分析与立项、范围与取舍、设计与评审、评测验收与迭代五组整理十三个产品方法。下方可展开查看每个方法的文件。</desc>
+  <style>
+    text{font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#182f30}
+    .head{font-size:21px;letter-spacing:3px;fill:#52625b}
+    .no{font:italic 27px Georgia,serif;fill:#c23b1f}
+    .q{font:600 30px "Songti SC","Noto Serif CJK SC","STSong",serif}
+    .tools{font-size:25px}
+  </style>
+  <rect width="1200" height="490" fill="#f6f2e7"/>
+  <path d="M44 69H1156M44 449H1156M44 453H1156" stroke="#314442"/>
+  <text x="50" y="46" class="head">目前要解决的问题</text>
+  <text x="525" y="46" class="head">推荐方法</text>
+  <text x="1150" y="46" text-anchor="end" class="head">全部工具　/　方法地图</text>
+  <path d="M44 145H1156M44 221H1156M44 297H1156M44 373H1156" stroke="#aca99b" stroke-dasharray="2 4"/>
+  <g stroke="#bc3a1b" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path id="arrow" d="M416 110Q455 104 484 108L472 101M484 108 471 114"/>
+    <path d="M416 183Q449 179 484 183L472 176M484 183 471 189"/>
+    <path d="M416 261Q455 256 484 258L472 251M484 258 471 264"/>
+    <path d="M416 334Q448 338 484 333L470 328M484 333 473 341"/>
+    <path d="M416 411Q448 407 484 410L472 403M484 410 471 416"/>
+  </g>
+  <g class="no"><text class="no" x="50" y="118">01</text><text class="no" x="50" y="194">02</text><text class="no" x="50" y="270">03</text><text class="no" x="50" y="346">04</text><text class="no" x="50" y="422">05</text></g>
+  <g>
+    <text x="112" y="118" class="q">谁遇到了什么困难？</text>
+    <text x="112" y="194" class="q">这个想法值得做吗？</text>
+    <text x="112" y="270" class="q">首版先做哪几件事？</text>
+    <text x="112" y="346" class="q">哪里需要人来确认？</text>
+    <text x="112" y="422" class="q">怎么判断交付质量？</text>
+  </g>
+  <g class="tools">
+    <text x="525" y="116">问题定义</text><text x="735" y="116">用户分层</text><text x="955" y="116">用户研究</text>
+    <text x="525" y="192">产品拆解</text><text x="735" y="192">竞品分析</text><text x="955" y="192">立项论证</text>
+    <text x="525" y="268">需求管理</text><text x="735" y="268">优先级与范围</text>
+    <text x="525" y="344">人机协作</text><text x="735" y="344">PRD 编写与评审</text>
+    <text x="525" y="420">AI 评测设计</text><text x="735" y="420">交付验收</text><text x="955" y="420">迭代复盘</text>
+    <path d="M731 431Q792 425 846 429Q803 429 732 434Z" fill="#c13e1d"/>
+  </g>
+</svg>

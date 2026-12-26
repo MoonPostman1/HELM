@@ -1,0 +1,94 @@
+/* Keep the window drag region between the navigation and the account. */
+.top {
+  flex: none; display: flex; align-items: center; gap: 5px; min-width: 0;
+  height: 65px; margin-inline: var(--inset); border-bottom: 1px solid var(--ink);
+  white-space: nowrap; font-size: 14px; line-height: 1.4;
+}
+:global([data-helm-page='home']) .top { height: clamp(67px, 10.25vh, 88px); }
+:global([data-platform='darwin']) .top { padding-left: max(0px, 83px - var(--inset)); }
+.top button { flex: none; }
+.wordmark, .navLinks, .navLinks button, .topActions, .topSearch, .accountLink, .projectSwitch {
+  display: flex; align-items: center; gap: 7px;
+}
+.top .wordmark {
+  font: 500 28px/1 var(--book); letter-spacing: -1.4px; -webkit-text-stroke: .65px;
+  margin-right: 8px; color: var(--ink);
+}
+.wordmark svg { color: var(--pop); width: .82em; height: .82em; transition: transform .54s; }
+.wordmark:hover svg { transform: rotate(90deg); }
+@container (max-width: 400px) { .top[data-project] .wordmark { font-size: 0; } .top[data-project] .wordmark svg { height: 24px; width: 24px; } }
+:global([data-helm-page='home']) .wordmark { font-size: 37px; letter-spacing: -1.6px; }
+.navLinks { gap: clamp(17px, 2.34cqi, 38px); overflow-x: auto; padding: 12px 3px; margin-left: 18px; }
+.top:not([data-project]) .wordmark + .navLinks { margin-left: clamp(20px, 4.3cqi, 80px); }
+.navLinks button { position: relative; height: 26px; font: inherit; }
+.navLinks svg { opacity: .66; }
+.navLinks button:hover, .projectSwitch:hover, .topSearch:hover, .accountLink:hover { color: var(--accent); }
+.navLinks button[aria-current]::after {
+  content: ""; position: absolute; left: 4%; bottom: -5px; width: 96%; height: 2px;
+  background: var(--pop); transform: rotate(-1.7deg); border-radius: 50%; corner-shape: round;
+}
+.navCount { font: 500 13px/17px var(--dsw-font-family); color: var(--accent); min-width: 19px; text-align: center; border: 1px solid; border-radius: 99px; corner-shape: round; }
+.top[data-project] .navLinks { gap: clamp(11px, 1.64cqi, 28px); margin-left: 13px; }
+.top[data-project] .navCount { font-size: 11px; min-width: 16px; line-height: 14px; }
+.top .projectSwitch { flex: 0 50 auto; min-width: 80px; max-width: min(14cqi, 230px); margin-left: 3px; padding-left: 13px; border-left: 1px solid var(--rule); font-weight: 500; }
+.projectSwitch span { overflow: hidden; text-overflow: ellipsis; }
+.topDrag { flex: 1; align-self: stretch; min-width: 9px; }
+.topActions { gap: 0; }
+.topSearch { padding: 6px; color: var(--muted); }
+.topSearch kbd { font: 13px/1.5 var(--dsw-font-family); margin-left: 4px; }
+.accountLink { padding-left: 20px; margin-left: 12px; border-left: 1px solid var(--rule); font-weight: 500; letter-spacing: .6px; }
+@container (max-width: 1310px) {
+  .top[data-project]:where(:has(.topActions)) { gap: 3px; font-size: 13px; }
+  .top[data-project]:where(:has(.topActions)) .navLinks { gap: 14px; margin-left: 8px; }
+}
+@container (max-width: 1190px) {
+  .top[data-project] { gap: 3px; font-size: 13px; }
+  .top[data-project] .navLinks { gap: 12px; margin-left: 5px; }
+  .top[data-project] .navLinks button { gap: 4px; }
+  .top[data-project] .accountLink { padding-left: 10px; margin-left: 3px; }
+}
+@container (max-width: 1120px) {
+  .top { font-size: 13px; }
+  .top .navLinks { gap: 16px; margin-left: 10px; }
+  .top .accountLink { padding-left: 12px; margin-left: 4px; }
+  .top .topSearch span { display: none; }
+}
+/* Keep room for the three tab actions on project pages. */
+@container (max-width: 1135px) {
+  .top[data-project]:has(.topActions) { flex-wrap: wrap; height: auto; padding-block: 12px 0; row-gap: 0; }
+  .top[data-project]:has(.topActions) .navLinks { order: 2; width: 100%; margin: 0; }
+}
+@container (max-width: 1045px) {
+  .top[data-project] { flex-wrap: wrap; height: auto; padding-block: 12px 0; row-gap: 0; }
+  .top[data-project] .navLinks { order: 2; width: 100%; margin: 0; gap: 21px; }
+  .top .projectSwitch { max-width: min(35cqi, 300px); }
+}
+@container (max-width: 930px) {
+  .top, :global([data-helm-page='home']) .top { flex-wrap: wrap; height: auto; padding-block: 12px 0; row-gap: 0; }
+  .top .navLinks, .top:not([data-project]) .wordmark + .navLinks { order: 2; width: 100%; margin: 0; }
+  :global([data-helm-page='home']) .wordmark { font-size: 29px; }
+  .top .navLinks, .top[data-project] .navLinks { flex-wrap: wrap; gap: 10px 16px; padding-block: 9px 10px; }
+}
+@container (max-width: 540px) {
+  .top { gap: 1px; }
+  .top .wordmark { font-size: 23px; margin-right: 3px; }
+  .top .projectSwitch { padding-left: 4px; min-width: 50px; max-width: 30cqi; }
+  .top .accountLink { padding-left: 5px; margin-left: 0; }
+  .accountLink svg { display: none; }
+  .topActions { margin-left: auto; }
+  .top .navLinks { gap: 7px 12px; }
+  .top[data-project] .navLinks { gap: 7px 14px; }
+  .top[data-project] .projectSwitch { max-width: 24cqi; }
+  .top[data-project] > button:not(.wordmark, .projectSwitch, .accountLink) { width: 23px; padding-inline: 0; justify-content: center; }
+  .top .topDrag { min-width: 0; }
+  .top .accountLink { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .wordmark svg { transition: none; } }
+@container (max-width: 1045px) {
+  :global([data-platform='darwin']) .top[data-project] { padding-left: 0; }
+  :global([data-platform='darwin']) .top[data-project] .wordmark { margin-left: max(0px, 83px - var(--inset)); }
+}
+@container (max-width: 930px) {
+  :global([data-platform='darwin']) .top { padding-left: 0; }
+  :global([data-platform='darwin']) .top .wordmark { margin-left: max(0px, 83px - var(--inset)); }
+}

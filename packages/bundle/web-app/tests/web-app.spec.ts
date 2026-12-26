@@ -79,7 +79,7 @@ function stageDist(): string {
 function fakeHttpServer(host: '127.0.0.1' | '0.0.0.0' = '127.0.0.1'): { server: WebServer; seat: () => unknown; routes: Map<string, WebRoute['handler']> } {
   let fallback: unknown
   const routes = new Map<string, WebRoute['handler']>()
-  const server = {
+  const server: Pick<WebServer, 'host' | 'port' | 'register' | 'registerFallback' | 'renderIndex'> = {
     host,
     port: 4567,
     register: (route: WebRoute) => {
@@ -91,8 +91,8 @@ function fakeHttpServer(host: '127.0.0.1' | '0.0.0.0' = '127.0.0.1'): { server: 
       return () => { fallback = undefined }
     },
     renderIndex: (html: string) => html,
-  } as unknown as WebServer
-  return { server, seat: () => fallback, routes }
+  }
+  return { server: server as WebServer, seat: () => fallback, routes }
 }
 
 /** Deterministic Host Connection face for URL publication and frontend injection. */

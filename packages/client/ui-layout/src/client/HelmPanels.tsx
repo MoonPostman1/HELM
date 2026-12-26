@@ -8,7 +8,7 @@ import type { HelmIconName } from './HelmIcons.tsx'
 import { queueDocDraft } from './doc-sessions.ts'
 import { stageCowriteDraft } from './pages/StageStrip.tsx'
 import { docTab } from './tabs-state.ts'
-import { isRequirementsDocument, projectUpdatedAt, stageDocKey } from './helm-model.ts'
+import { isRequirementsDocument, projectUpdatedAt, stageDocKey, stageSlots } from './helm-model.ts'
 import type { HelmKey } from './helm-locales.ts'
 import css from './HelmShell.module.css'
 
@@ -35,7 +35,13 @@ const meaning = [
 /** Open the current requirements document, or prepare one in the existing co-writing flow. */
 export function openRequirements(api: HelmShellApi, project: HelmProject) {
   const pending = api.inbox.proposals.find(item => item.project === project.name && isRequirementsDocument(item.file))
-  const current = pending?.file ?? project.documents.find(isRequirementsDocument)
+  const prd = stageSlots(project)[4]
+  if (prd?.state === 'choose') {
+    api.open(`project:${project.name}`)
+    api.notify(api.t('ship.ambig'))
+    return
+  }
+  const current = prd?.file ?? pending?.file
   if (current) {
     api.open(docTab(project.name, current))
     return

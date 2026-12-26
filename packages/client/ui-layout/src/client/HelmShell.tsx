@@ -1,12 +1,12 @@
 /**
- * HELM v3 shell over real local projects and the existing conversation
- * slot: Aside-style sidebar, tabs with history, and pages from the tab
+ * HELM shell over real local projects and the existing conversation
+ * slot: horizontal navigation, optional sidebar, tabs with history, and pages from the tab
  * registry. The single conversation instance follows the active tab through
  * {@link ChatHostProvider}; Session selection is delegated to `ui-workspace`
  * through `aipm-open-project`.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { UseSessions } from '@deepseek-ai/dsh-client-ui-session/client'
 import { DocumentReviewProvider, Toast, type DocumentReview } from '@deepseek-ai/dsh-client-ui-primitives'
@@ -14,6 +14,7 @@ import { ChatHostProvider } from './ChatHost.tsx'
 import { CommandPalette } from './CommandPalette.tsx'
 import { Sidebar } from './Sidebar.tsx'
 import { HelmDialogs } from './HelmDialogs.tsx'
+import { paperGrain } from './helm-print.ts'
 import { TopBar } from './TopBar.tsx'
 import { HELM_DEFAULT_SETTINGS, helmSaveSettings, helmSnapshot, helmSubscribe } from './helm-api.ts'
 import type { HelmProject, HelmSettings, HelmSnapshot } from './helm-api.ts'
@@ -405,6 +406,7 @@ export function HelmShell({ chat, nativeSettings, useSessions, t }: {
     }
   })()
   const fixedContent = activeTab?.kind === 'space' || activeTab?.kind === 'chat' || activeTab?.kind === 'doc'
+  const paper: CSSProperties & { '--helm-grain': string } = { '--helm-grain': 'url(' + paperGrain + ')' }
   return <HelmShellContext.Provider value={api}>
     <ChatHostProvider chat={<DocumentReviewProvider value={reviews}>{chat}</DocumentReviewProvider>} className={css.chatHost ?? ''} parkClassName={css.chatPark ?? ''}>
       <div className={cx(css.shell, sidebar.collapsed && css.collapsed, drawer && css.drawer)} data-helm-page={activeTab?.kind ?? 'home'} data-reduced={prefs.reduced || undefined}>
@@ -412,7 +414,7 @@ export function HelmShell({ chat, nativeSettings, useSessions, t }: {
           newChat={newChat} />
         {drawer && <button type="button" className={css.sideMask} aria-label={t('close')} onClick={() => { setDrawer(false) }} />}
         <main className={css.main}>
-          <div className={css.panel}>
+          <div className={css.panel} style={paper}>
             <TopBar onBack={back} onForward={forward} onToggleSidebar={toggleSidebar} />
             {loadError && <div className={css.notice} role="status">{t('loadingError')}<button type="button" className={css.btnSm} onClick={() => { void refresh() }}>{t('retry')}</button></div>}
             <div key={active} className={cx(css.content, fixedContent && css.contentFixed, activeTab?.kind === 'home' && css.contentHome, css.enter)}>

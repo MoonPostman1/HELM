@@ -126,6 +126,8 @@ describe('HELM pins', () => {
     expect(addPin(full, 'inbox')).toEqual({ pins: full, result: 'full' })
   })
   it('persists sidebar collapse and expanded folders', () => {
+    expect(loadSidebar()).toEqual({ collapsed: true, open: [] })
+    saveSidebar({ collapsed: false, open: [] })
     expect(loadSidebar()).toEqual({ collapsed: false, open: [] })
     saveSidebar({ collapsed: true, open: ['A'] })
     expect(loadSidebar()).toEqual({ collapsed: true, open: ['A'] })

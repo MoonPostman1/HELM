@@ -1,7 +1,9 @@
 /** Per-project document finalization: `projects/<p>/.helm/docs.json` plus retained finalized versions. */
-import { readdir, lstat, writeFile } from 'node:fs/promises'
+import { readdir, lstat, writeFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { HelmFileError, helmExists, helmObject, helmReadJson, helmRegularText, helmWriteAtomic } from './helm-fs.ts'
+import { confirmedScope } from './helm-delivery.ts'
+import { HelmProjectRecords } from './helm-records.ts'
 import { helmDocumentName, type HelmFiles } from './helm-files.ts'
 
 /** Persisted finalization entry for one document. */
@@ -93,9 +95,10 @@ export class HelmDocs {
    * @param project - project directory name.
    * @param file - document name.
    * @param version - content token the user finalized.
+   * @param selection - decisions explicitly included in this release.
    * @returns the new version label, or the current one when the content is already finalized.
    */
-  finalize(project: string, file: string, version: unknown): Promise<{ ver: string }> {
+  finalize(project: string, file: string, version: unknown, selection?: unknown): Promise<{ ver: string }> {
     return this.files.serialized(async () => {
       const name = helmDocumentName(file)
       const current = await this.files.read(project, name)
@@ -107,10 +110,17 @@ export class HelmDocs {
       const versions = await this.files.projectMetadata(project, true, 'versions', name)
       const metadata = await this.files.projectMetadata(project, false)
       if (versions === null || metadata === null) throw new HelmFileError('invalidData')
+      const scope = await confirmedScope(new HelmProjectRecords(this.files), project, selection)
       try { await writeFile(join(versions, `${ver}.md`), current.markdown, { flag: 'wx', mode: 0o600 }) }
       catch (error: unknown) { if (helmExists(error)) throw new HelmFileError('conflict', 409); throw error }
       const next = { ...docs, [name]: { ver, finalHash: current.version, finalizedAt: Date.now() } }
-      await helmWriteAtomic(metadata, 'docs.json', JSON.stringify(next, null, 2))
+      try {
+        await helmWriteAtomic(versions, ver + '.scope.json', scope)
+        await helmWriteAtomic(metadata, 'docs.json', JSON.stringify(next, null, 2))
+      } catch (error: unknown) {
+        await unlink(join(versions, ver + '.md'))
+        throw error
+      }
       this.cache.set(project, next)
       this.files.changed('projects')
       return { ver }

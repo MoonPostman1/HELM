@@ -348,7 +348,7 @@ export function apply(ctx: Context): void {
         const remember = !fresh && (chosen === undefined || details.main === true)
         // Only copy a plain, unsent home draft into an empty target. Rich references are bound to their source.
         const source = typeof details.fromHome === 'string'
-          ? state.ids.find(id => id === details.fromHome && state.byId[id]?.blank && (state.byId[id]?.retainedBy.mainView ?? 0) > 0)
+          ? state.ids.find(id => id === details.fromHome && state.byId[id]?.blank && (state.byId[id].retainedBy.mainView ?? 0) > 0)
           : undefined
         const previous = source === undefined ? undefined : sessions.binding(source)
         const input = ctx.get('conversation')?.input

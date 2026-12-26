@@ -1,4 +1,5 @@
 import { helmEn as workbenchEn, helmZh as workbenchZh } from './helm-copy.ts'
+import { shipEn, shipZh } from './delivery-copy.ts'
 import { kitEn, kitZh } from './helm-tools-copy.ts'
 /** Workbench-owned Chinese dictionary. */
 export const helmZh = {
@@ -14,7 +15,7 @@ export const helmZh = {
   'doc.heldDraft': '查看之前的草稿（仅本页保留）', 'doc.copyHeld': '复制之前的草稿',
   'doc.scopeAll': '完整回复', 'doc.scopeOnly': '只写{title}', 'doc.scopeFirst': '先做{title}', 'doc.scopeBoth': '分两期做',
   'doc.phaseOne': '第一期 · {title}', 'doc.phaseTwo': '第二期 · {title}',
-  ...kitZh, ...workbenchZh,
+  ...shipZh, ...kitZh, ...workbenchZh,
   stage: '本阶段', stageUnset: '尚未接入', stageHint: '流程尚未接入。阶段名称会在 Skill 接入后出现。', evidenceGaps: '待补充证据', noGaps: '暂无缺口', stageBusy: '正在写入…', stageConfirm: '确认本阶段', stageBlocked: '证据补齐后才能确认，并进入下一阶段。', stageSaved: '本阶段已确认。', productLabel: '产品',
   'api.setup': 'API 设置', 'brand.localBuild': 'HELM', brand: 'HELM', avatar: 'L', me: 'LZX',
   morning: '早上好，LZX', afternoon: '下午好，LZX',
@@ -107,7 +108,7 @@ export const helmEn: Record<HelmKey, string> = {
   'doc.heldDraft': 'Show earlier draft (kept on this page)', 'doc.copyHeld': 'Copy earlier draft',
   'doc.scopeAll': 'Full reply', 'doc.scopeOnly': 'Only {title}', 'doc.scopeFirst': 'Start with {title}', 'doc.scopeBoth': 'Two phases',
   'doc.phaseOne': 'Phase 1 · {title}', 'doc.phaseTwo': 'Phase 2 · {title}',
-  ...kitEn, ...workbenchEn,
+  ...shipEn, ...kitEn, ...workbenchEn,
   stage: 'Current stage', stageUnset: 'Not connected', stageHint: 'Stage names appear after Skills are connected.', evidenceGaps: 'Missing evidence', noGaps: 'No gaps', stageBusy: 'Saving…', stageConfirm: 'Confirm stage', stageBlocked: 'Fill evidence gaps before confirming the next stage.', stageSaved: 'Stage confirmed.', productLabel: 'Product',
   'api.setup': 'API settings', 'brand.localBuild': 'HELM', brand: 'HELM', avatar: 'L', me: 'LZX',
   morning: 'Good morning, LZX', afternoon: 'Good afternoon, LZX',

@@ -51,12 +51,13 @@ export function useDiscuss() {
 }
 
 /** Explicit, create-only save. Reusing a name refuses instead of replacing the previous draft. */
-export function DraftActions({ project, title, value, prompt, meeting = false }: {
+export function DraftActions({ project, title, value, prompt, meeting = false, readOnly = false }: {
   project: string
   title: string
   value: string
   prompt: string
   meeting?: boolean
+  readOnly?: boolean
 }) {
   const api = useShell()
   const { t } = api
@@ -82,7 +83,7 @@ export function DraftActions({ project, title, value, prompt, meeting = false }:
       <button type="button" className={css.btn} disabled={!value.trim()} onClick={() => { api.copy(value) }}>{t('kit.copy')}</button>
       <span className={ui.hint}>{t('kit.confirm')}</span>
     </div>
-    {project ? <div className={ui.row}>
+    {project && !readOnly ? <div className={ui.row}>
       <input aria-label={t('kit.filename')} className={ui.input} value={name} onChange={(event) => { setName(event.target.value); setError('') }} />
       <button type="button" className={css.btn} disabled={busy || !value.trim() || !name.trim()} onClick={() => { void save() }}>{t('kit.save')}</button>
     </div> : null}

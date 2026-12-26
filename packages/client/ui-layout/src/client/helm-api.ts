@@ -35,6 +35,7 @@ export interface HelmProject {
   files: HelmFile[]
   docs: Record<string, HelmDocMeta>
   records: HelmRecords
+  stageFiles?: Record<string, string>
 }
 /** A recoverable file in the workbench trash. */
 export interface HelmTrash { id: string; project: string; file: string; deletedAt: number; version: string; markdown: string }
@@ -173,6 +174,8 @@ export function decodeSnapshot(value: unknown): HelmSnapshot {
     return {
       name: text(item.name), path: text(item.path), documents: array(item.documents).map(text), files,
       docs: decodeDocs(item.docs), records: decodeRecords(item.records),
+      ...(isRecord(item.stageFiles) ? { stageFiles: Object.fromEntries(Object.entries(item.stageFiles).flatMap(([key, name]) =>
+        typeof name === 'string' && /^[0-7]$/u.test(key) ? [[key, name]] : [])) } : {}),
     }
   })
   const trash = optionalArray(data.trash).map((raw) => {
@@ -317,10 +320,11 @@ export async function helmDecide(payload: { id: string; allow: boolean; merged?:
  * @param project - project directory name.
  * @param file - document name.
  * @param version - content token the user saw.
+ * @param selection - explicitly selected decisions to preserve for this version.
  * @returns the finalized version label.
  */
-export async function helmFinalize(project: string, file: string, version: string): Promise<string> {
-  return text(record(await helmRequest('/aipm/finalize', { project, file, version })).ver)
+export async function helmFinalize(project: string, file: string, version: string, selection?: readonly HelmRecord[]): Promise<string> {
+  return text(record(await helmRequest('/aipm/finalize', { project, file, version, selection })).ver)
 }
 /**
  * List a document's retained finalized versions.

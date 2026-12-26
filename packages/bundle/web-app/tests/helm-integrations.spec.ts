@@ -10,6 +10,8 @@ import { helmModelTest } from '../src/helm-model-test.ts'
 import { parseHelmFeed, helmNews, helmSources } from '../src/helm-news.ts'
 import { helmReport } from '../src/helm-reports.ts'
 
+const containing = (part: string): unknown => expect.stringContaining(part)
+
 let root: string
 let work: HelmWorkbench
 beforeEach(async () => {
@@ -34,7 +36,7 @@ it('runs no jobs by default and persists a single daily attempt across ticks', a
   expect(await api.command({ op: 'state' })).toMatchObject({ jobs: { morning: { last: 0 } } })
   await api.tick(later)
   await api.tick(new Date(2026, 11, 17, 11))
-  expect(await api.command({ op: 'state' })).toMatchObject({ jobs: { morning: { last: later.getTime(), result: expect.stringContaining('晨间简报') } } })
+  expect(await api.command({ op: 'state' })).toMatchObject({ jobs: { morning: { last: later.getTime(), result: containing('晨间简报') } } })
   await expect(api.command({ op: 'schedule', job: 'morning', time: '25:00', enabled: true })).rejects.toMatchObject({ code: 'invalidData' })
   await expect(api.command({ op: 'run', job: 'constructor' })).rejects.toMatchObject({ code: 'invalidData' })
 })
@@ -59,7 +61,7 @@ it('separates drafts and finalized versions, project scope, prior weeks and chan
   expect(report).toContain('允许代提交吗 → 只读')
   expect(report).not.toMatch(/不应引用|正文/u)
   expect((await helmReport(work, now, '一', false, true)).count).toBe(0)
-  expect(await work.integrations.command({ op: 'run', job: 'weekly' })).toMatchObject({ jobs: { weekly: { result: expect.stringContaining('已拍板') } } })
+  expect(await work.integrations.command({ op: 'run', job: 'weekly' })).toMatchObject({ jobs: { weekly: { result: containing('已拍板') } } })
   expect((await work.files.projects()).find(project => project.name === '一')?.documents).toEqual(['PRD.md'])
 })
 it('allows only predefined feeds and public GitHub coordinates and refuses other schemes', async () => {
@@ -105,7 +107,7 @@ it('returns only the active display name and quotes the isolated sign-in directo
       user: { available: true, userName: '测试人员', openId: 'internal', scope: 'internal' },
     } }))
     expect(status).toEqual({ loggedIn: true, userName: '测试人员',
-      loginCommand: expect.stringContaining("LARKSUITE_CLI_CONFIG_DIR='/local/User'\\''s files/feishu' lark-cli auth login") })
+      loginCommand: containing("LARKSUITE_CLI_CONFIG_DIR='/local/User'\\''s files/feishu' lark-cli auth login") })
     expect(status.loginCommand).toContain('calendar:calendar:read calendar:calendar.event:read')
     expect(status.loginCommand).not.toMatch(/update|create|delete|write|internal/u)
     vi.stubEnv('HELM_FEISHU_CONFIG_DIR', 'relative')
@@ -161,7 +163,7 @@ it('reminds without fetching Feishu and respects per-task scheduling choices', a
   expect(await api.notices(now)).toEqual([{ job:'minutes',outcome:'remind',last:now.getTime(),failed:false }])
   expect(await api.notices(new Date(2026, 11, 18))).toEqual([])
   expect(await api.command({ op:'state' })).toMatchObject({ jobs:{
-    minutes:{ level:'remind',result:expect.stringContaining('未执行任务') },
+    minutes:{ level:'remind',result:containing('未执行任务') },
     weekly:{ enabled:false },changes:{ level:'draft',enabled:false },
   } })
   await expect(api.command({ op:'schedule',job:'minutes',enabled:true,time:'18:00',level:'unsupported' })).rejects.toMatchObject({ code:'invalidData' })
@@ -173,6 +175,6 @@ it('detects changes against the retained text without modifying the draft', asyn
   await work.docs.finalize('测试','PRD.md',saved.version)
   await work.files.save('测试','PRD.md','新的范围',saved.version)
   const result = await work.integrations.command({ op:'run', job:'changes' })
-  expect(result).toMatchObject({ jobs:{ changes:{ outcome:'manual',result:expect.stringContaining('+ 新的范围\n- 原始范围') } } })
+  expect(result).toMatchObject({ jobs:{ changes:{ outcome:'manual',result:containing('+ 新的范围\n- 原始范围') } } })
   expect((await work.files.read('测试','PRD.md')).markdown).toBe('新的范围')
 })

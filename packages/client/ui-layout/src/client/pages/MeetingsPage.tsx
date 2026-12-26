@@ -59,7 +59,7 @@ export function MeetingsPage() {
       <section className={ui.box}>
         <div className={ui.row}>
           <h3>{t('meet.link')}</h3>
-          {loggedIn !== undefined && <Tag tone={loggedIn ? 'good' : 'warn'}>{t(loggedIn ? 'meet.signed' : 'meet.out')}{loggedIn && connection?.userName ? ' · ' + connection.userName : ''}</Tag>}
+          {loggedIn !== undefined && <Tag tone={loggedIn ? 'good' : 'warn'}>{t(loggedIn ? 'meet.signed' : 'meet.out')}{loggedIn && connection.userName ? ' · ' + connection.userName : ''}</Tag>}
           <span className={css.spacer} />
           <button type="button" className={css.btnSm} disabled={!!busy} onClick={() => { void load('auth') }}>{t('meet.check')}</button>
           <button type="button" className={css.btnSm} disabled={!connection?.loginCommand} onClick={() => { if (connection?.loginCommand) api.copy(connection.loginCommand) }}>{t('meet.login')}</button>

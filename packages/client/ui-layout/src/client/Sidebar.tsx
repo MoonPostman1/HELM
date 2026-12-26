@@ -1,14 +1,12 @@
 /** Aside-style sidebar: new conversation, pinned tiles, projects, conversations, open tabs and the account footer. */
 import { useMemo, useState } from 'react'
 import type { HelmProject } from './helm-api.ts'
-import { chatRow, chatRows, isRequirementsDocument, plainName, projectUpdatedAt } from './helm-model.ts'
+import { chatRows, plainName } from './helm-model.ts'
 import { useShell } from './shell-api.ts'
-import type { HelmIconName } from './HelmIcons.tsx'
 import { Icon, Orb, cx } from './HelmIcons.tsx'
-import { openRequirements } from './HelmPanels.tsx'
 import { fileIcon, tabInfo } from './tab-info.ts'
 import type { HelmTabInfo } from './tab-info.ts'
-import { docTab, parseTab } from './tabs-state.ts'
+import { docTab } from './tabs-state.ts'
 import type { HelmTabKey } from './tabs-state.ts'
 import css from './HelmShell.module.css'
 
@@ -63,23 +61,6 @@ export function Sidebar({ expanded, toggleFolder, onCollapse, newChat }: {
     </div>
   }
 
-  const tab = parseTab(active)
-  const target = tab?.kind === 'chat' ? chatRow(sessions, snapshot, tab.sessionId)?.project
-    : tab && 'project' in tab ? tab.project : undefined
-  const project = snapshot.projects.find(row => row.name === target)
-  const lastChat = new Map<string, number>()
-  for (const chat of chats) {
-    if (chat.project && !lastChat.has(chat.project)) lastChat.set(chat.project, chat.updatedAt)
-  }
-  const updated = (item: HelmProject) => Math.max(projectUpdatedAt(item), lastChat.get(item.name) ?? 0)
-  const recent = [...snapshot.projects].sort((a, b) => updated(b) - updated(a)).slice(0, 3)
-  const nav = (icon: HelmIconName, label: string, onClick: () => void, selected = false, count = 0) =>
-    <button type="button" className={cx(css.navRow, selected && css.navOn)} aria-current={selected ? 'page' : undefined}
-      title={label} aria-label={label} onClick={onClick}>
-      <Icon name={icon} size={16} /><span className={css.rowName}>{label}</span>
-      {count > 0 && <span className={css.counter}>{count}</span>}
-    </button>
-  const tools = nav('grid', t('helm.all'), () => { api.panel('tools') }, ['meetings','weekly','radar','automations','methods','memory','trash'].includes(active))
   return <aside className={css.side} aria-label={t('brand')}>
     <div className={css.sideTop} data-window-drag="">
       <button type="button" className={css.helmName} aria-label={t('helm.about')} onClick={() => { api.panel('brand') }}>{t('brand')}<Icon name="chevD" size={12} /></button>
@@ -87,38 +68,8 @@ export function Sidebar({ expanded, toggleFolder, onCollapse, newChat }: {
       <button type="button" className={css.iconButton} aria-label={t('side.collapse')} title={t('side.collapse')} onClick={onCollapse}><Icon name="sidebar" size={16} /></button>
     </div>
     <div className={css.sideScroll}>
-      {project ? <>
-        <button type="button" className={css.toHome} onClick={newChat}><Icon name="chevL" size={15} />{t('helm.home')}</button>
-        <button type="button" className={css.projectSelect} onClick={() => { api.panel('switch') }} title={t('helm.change')}>
-          <Icon name="folder" size={16} /><span className={css.rowName}>{project.name}</span><Icon name="chevD" size={14} />
-        </button>
-        <div className={css.navTitle}>{t('helm.space')}</div>
-        <nav className={css.helmNav}>
-          {nav('grid',t('helm.overview'),() => { open(`project:${project.name}`) },tab?.kind === 'project')}
-          {nav('doc',t('helm.draft'),() => { openRequirements(api, project) },tab?.kind === 'doc' && isRequirementsDocument(tab.file))}
-          {nav('list',t('helm.decisions'),() => { open(`space:decisions/${project.name}`) },active === `space:decisions/${project.name}`,project.records.decisions.filter(row => row.status === 'pending').length)}
-          {nav('layers',t('helm.assets'),() => { open(`space:assets/${project.name}`) },active === `space:assets/${project.name}` || (tab?.kind === 'doc' && !isRequirementsDocument(tab.file)))}
-          {nav('code',t('helm.task'),() => { open(`space:task/${project.name}`) },active === `space:task/${project.name}`)}
-          {nav('check',t('helm.verify'),() => { open(`space:verify/${project.name}`) },active === `space:verify/${project.name}`)}
-        </nav>
-        <div className={css.projectExtra}>{tools}</div>
-      </> : <>
-        <nav className={css.helmNav}>
-          {nav('home',t('helm.home'),newChat,active === 'home')}
-          {nav('folder',t('helm.projects'),() => { open('projects') },active === 'projects')}
-          {nav('inbox',t('helm.inbox'),() => { open('inbox') },active === 'inbox',inbox.count)}
-          {tools}
-        </nav>
-        <div className={css.navTitle}>{t('helm.recent')}
-          <button type="button" className={css.iconButton} aria-label={t('side.newProject')} title={t('side.newProject')} onClick={() => { api.begin({ kind:'create' }) }}><Icon name="plus" size={14} /></button>
-        </div>
-        <nav className={css.recent}>
-          {recent.map(item => <div key={item.path}>{nav('folder',item.name,() => { open(`project:${item.name}`) })}</div>)}
-          {recent.length === 0 && !api.loading && <button type="button" className={css.navRow} onClick={() => { api.begin({ kind:'create' }) }}><Icon name="plus" />{t('create')}</button>}
-        </nav>
-      </>}
-      <details className={css.legacy}>
-        <summary><Icon name="chevR" size={13} />{t('helm.quick')}</summary>
+      <button type="button" className={css.toHome} onClick={newChat}><Icon name="home" size={15} />{t('helm.home')}</button>
+      <div className={css.legacy}>
         <div className={css.pins}>
           {pinTiles.map(({ key, item }) => <div key={key} className={cx(css.pin, active === key && css.pinOn)}>
             <button type="button" className={css.pinButton} title={item.title} aria-label={item.title} onClick={() => { open(key) }}><TileIcon info={item} /></button>
@@ -159,7 +110,7 @@ export function Sidebar({ expanded, toggleFolder, onCollapse, newChat }: {
             </div>
           })}
         </div>
-      </details>
+      </div>
     </div>
     <div className={css.sideFoot}>
       <button type="button" className={css.me} aria-label={t('helm.personal')} onClick={() => { api.panel('account') }}>

@@ -314,18 +314,42 @@ describe('document tab', () => {
     expect(await screen.findByText('v0.3 · 修改未定稿')).not.toBeNull()
   })
 
-  it('renders revisions inline and sends the merged text after mixed decisions', async () => {
+  it('aligns margin notes and sends the merged text after mixed decisions', async () => {
     fixture.proposals = [{ id: 'p1', project: '客服Agent', file: 'PRD.md', sessionId: 's', createdAt: 1, before: fixture.markdown, after: '# PRD\n首版做查询和建议\n结尾\n补充：超时兜底', version: 'h1', status: 'pending' }]
     mount('doc:客服Agent/PRD.md')
     const banner = await screen.findByRole('status')
-    expect(banner.textContent).toContain('HELM 提了 2 处修改')
+    expect(banner.textContent).toContain('2 处待确认')
     expect((await screen.findByRole('button', { name: /确认定稿/u })).hasAttribute('disabled')).toBe(true)
     fireEvent.click(screen.getAllByRole('button', { name: '接受' })[0]!)
-    await waitFor(() => { expect(screen.getByRole('status').textContent).toContain('HELM 提了 1 处修改') })
+    await waitFor(() => { expect(screen.getByRole('status').textContent).toContain('1 处待确认') })
     expect(posted('/aipm/decide')).toEqual([])
     fireEvent.click(screen.getByRole('button', { name: '拒绝' }))
     await waitFor(() => { expect(posted('/aipm/decide')).toEqual([{ id: 'p1', allow: true, merged: '# PRD\n首版做查询和建议\n结尾' }]) })
     expect(await screen.findByText('已写入你接受的 1 处修改，其余保持原文')).not.toBeNull()
+  })
+
+  it('keeps decisions across margin notes, inline changes and formatted preview until the last choice', async () => {
+    fixture.markdown = '# PRD\n## 查询\n旧句\n## 删除\n将要去掉\n结尾'
+    fixture.proposals = [{ id: 'multi', project: '客服Agent', file: 'PRD.md', sessionId: 's', createdAt: 1, before: fixture.markdown,
+      after: '# PRD\n## 查询\n新句\n## 删除\n结尾\n新段', version: 'h1', status: 'pending' }]
+    mount('doc:客服Agent/PRD.md')
+    expect(await screen.findByText('HELM 旁批')).toBeTruthy()
+    expect(screen.getByText('在此新增')).toBeTruthy()
+    expect(screen.getByText('删除标出的原文')).toBeTruthy()
+    fireEvent.click(screen.getAllByRole('button', { name: '接受' })[0]!)
+    fireEvent.click(screen.getByRole('tab', { name: '文档' }))
+    expect(screen.queryByText('HELM 旁批')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '撤销' }))
+    fireEvent.click(screen.getByRole('tab', { name: '对照' }))
+    expect(screen.getByText('3 处待确认', { exact: false })).toBeTruthy()
+    fireEvent.click(screen.getAllByRole('button', { name: '拒绝' })[1]!)
+    fireEvent.click(screen.getByRole('button', { name: '预览草稿' }))
+    expect(screen.getByText(/将要去掉/u)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '逐条审阅' }))
+    expect(posted('/aipm/decide')).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: '全部接受' }))
+    await waitFor(() => { expect(posted('/aipm/decide')).toEqual([{ id: 'multi', allow: true,
+      merged: '# PRD\n## 查询\n新句\n## 删除\n将要去掉\n结尾\n新段' }]) })
   })
 
   it('accepts or rejects every revision from the banner', async () => {
@@ -351,7 +375,7 @@ describe('document tab', () => {
   it('shows a new-file proposal as one addition for a document that does not exist yet', async () => {
     fixture.proposals = [{ id: 'n1', project: '客服Agent', file: '问题定义卡.md', sessionId: 's', createdAt: 1, before: null, after: '# 问题定义卡\n谁：一线客服', version: null, status: 'pending' }]
     mount('doc:客服Agent/问题定义卡.md')
-    expect((await screen.findByRole('status')).textContent).toContain('HELM 提了 1 处修改')
+    expect((await screen.findByRole('status')).textContent).toContain('1 处待确认')
     expect(screen.getByText('新文档 · 接受后创建文件')).not.toBeNull()
     fireEvent.click(screen.getByRole('button', { name: '接受' }))
     await waitFor(() => { expect(posted('/aipm/decide')).toEqual([{ id: 'n1', allow: true }]) })
@@ -438,7 +462,7 @@ describe('stage strip', () => {
 
 describe('conversation hero styles', () => {
   // Rules hiding hero parts must leave the input bar and dock of the same composer stack visible.
-  const sources = ['../src/client/HelmShell.module.css', '../src/client/pages/DocView.module.css']
+  const sources = ['../src/client/pages/HomePage.module.css', '../src/client/pages/DocView.module.css']
     .map(path => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8'))
   const selectors = sources.flatMap(source => [...source.matchAll(/:global\((div:has\((?:[^{}]*?)\))\)\s*\{\s*display:\s*none;/gu)].map(match => match[1] ?? ''))
 

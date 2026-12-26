@@ -109,6 +109,14 @@ async function realDirectory(path: string): Promise<boolean> {
 async function moveDocumentMetadata(projectPath: string, from: string, to: string): Promise<void> {
   const metadata = join(projectPath, HELM_METADATA)
   if (!await realDirectory(metadata)) return
+  const bindings = await helmReadJson(join(metadata, 'stage-files.json'))
+  if (bindings !== undefined) {
+    const rows = helmObject(bindings)
+    if (Object.values(rows).includes(from)) {
+      for (const [key, value] of Object.entries(rows)) if (value === from) rows[key] = to
+      await helmWriteAtomic(metadata, 'stage-files.json', JSON.stringify(rows))
+    }
+  }
   const docs = await helmReadJson(join(metadata, 'docs.json'))
   if (docs !== undefined) {
     const entries = helmObject(docs)

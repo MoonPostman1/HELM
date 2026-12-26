@@ -8,8 +8,7 @@ import { decodeMemoryState, helmMemoryStore } from '../src/client/memory-api.ts'
 import { ComposerMemory, HomeMemoryNote, InboxMemory, ProjectMemoryCard } from '../src/client/memory-seats.tsx'
 import { MemoryPage } from '../src/client/pages/MemoryPage.tsx'
 import { HELM_DEFAULT_SETTINGS } from '../src/client/helm-api.ts'
-import type { HelmProject, HelmSettings, HelmSnapshot } from '../src/client/helm-api.ts'
-import { deriveInbox } from '../src/client/helm-model.ts'
+import type { HelmProject, HelmSettings } from '../src/client/helm-api.ts'
 import { helmExtensions } from '../src/client/helm-extensions.tsx'
 import { helmZh } from '../src/client/helm-locales.ts'
 import { HelmShellContext } from '../src/client/shell-api.ts'
@@ -17,6 +16,7 @@ import type { HelmChatStatus, HelmShellApi } from '../src/client/shell-api.ts'
 import { HELM_MEMORY_FOCUS_EVENT } from '../src/client/helm-state.ts'
 import { initialTabState } from '../src/client/tabs-state.ts'
 import type { HelmTabKey } from '../src/client/tabs-state.ts'
+import { shellApi } from './helm-shell-fixture.client.ts'
 
 const dictionary: Record<string, string> = helmZh
 const t = (key: string, params?: Record<string, unknown>): string =>
@@ -57,26 +57,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function shellApi(overrides: Partial<HelmShellApi>): HelmShellApi {
-  const snapshot: HelmSnapshot = { root: '/root/projects', home: null, projects: [], trash: [], proposals: [], settings: HELM_DEFAULT_SETTINGS }
-  return {
-    t, snapshot, loading: false,
-    sessions: { ids: [], byId: {}, phase: 'ready', projectionsBySession: {} },
-    inbox: deriveInbox(overrides.snapshot ?? snapshot),
-    prefs: { remember: false, autoOpen: false, reduced: false, sendMode: 'enter' }, setPrefs: vi.fn(),
-    tabs: initialTabState(), pins: [],
-    linkedProject: undefined, linkProject: vi.fn(), panel: vi.fn(), search: vi.fn(),
-    open: vi.fn(), navigate: vi.fn(), replace: vi.fn(), close: vi.fn(), pin: vi.fn(), unpin: vi.fn(), resetPins: vi.fn(),
-    notify: vi.fn(), notifyKey: vi.fn(), errorText: () => '', refresh: vi.fn(async () => {}), begin: vi.fn(),
-    openMainThread: vi.fn(), newTopic: vi.fn(), shown: undefined, showSession: vi.fn(),
-    drafts: new Set(), openDraft: vi.fn(), openMemory: vi.fn(), homeDraft: vi.fn(),
-    chatStatus: 'ready', retryChat: vi.fn(), saveSettings: vi.fn(), sidebarCollapsed: false, toggleSidebar: vi.fn(), copy: vi.fn(),
-    ...overrides,
-  }
-}
-
 function Shell({ children, settings = HELM_DEFAULT_SETTINGS, shown, chatStatus = 'ready', active }: { children: ReactNode; settings?: HelmSettings; shown?: string; chatStatus?: HelmChatStatus; active?: HelmTabKey }) {
-  const value = shellApi({
+  const value = shellApi(t, {
     snapshot: { root: '/root/projects', home: null, projects: [project], trash: [], proposals: [], settings },
     notify: api.notify, errorText: () => 'io', saveSettings: api.saveSettings, openMemory: api.openMemory,
     shown, chatStatus,

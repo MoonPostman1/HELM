@@ -8,6 +8,7 @@ import { HelmIntegrations } from './helm-integrations.ts'
 import { helmModelTest } from './helm-model-test.ts'
 import { HelmEvents } from './helm-events.ts'
 import { HelmMemory, helmMemoryRoot } from './helm-memory.ts'
+import { HelmDelivery } from './helm-delivery.ts'
 import { HelmDocs } from './helm-meta.ts'
 import { HelmProposals } from './helm-proposals.ts'
 import { HelmProjectRecords, helmRecordKind } from './helm-records.ts'
@@ -19,13 +20,14 @@ export const AIPM_PRODUCT_ROOT = fileURLToPath(new URL('../../../../projects', i
 export const HELM_ROUTES = [
   '/aipm/product', '/aipm/projects', '/aipm/file', '/aipm/stage', '/aipm/state', '/aipm/mutate', '/aipm/decide', '/aipm/search',
   '/aipm/events', '/aipm/raw', '/aipm/finalize', '/aipm/versions', '/aipm/version', '/aipm/records', '/aipm/settings',
-  '/aipm/memory', '/aipm/model-test', '/aipm/integrations',
+  '/aipm/delivery', '/aipm/memory', '/aipm/model-test', '/aipm/integrations',
 ]
 
 /** Owners behind the LZX endpoints for one projects root. */
 export interface HelmWorkbench {
   files: HelmFiles
   proposals: HelmProposals
+  delivery: HelmDelivery
   docs: HelmDocs
   records: HelmProjectRecords
   settings: HelmSettings
@@ -51,9 +53,10 @@ export function createHelmWorkbench(root: string, options: HelmWorkbenchOptions 
   const settings = new HelmSettings(files)
   const docs = new HelmDocs(files)
   const records = new HelmProjectRecords(files)
+  const proposals = new HelmProposals(files, settings)
   const memory = new HelmMemory(files, helmMemoryRoot(root, options.memoryRoot))
   return {
-    files, settings, memory, proposals: new HelmProposals(files, settings), docs, records,
+    files, settings, memory, proposals, docs, records, delivery: new HelmDelivery(files, docs, settings, proposals),
     integrations: new HelmIntegrations({ files, docs, records }), llm: options.llm ?? (() => undefined),
     events: new HelmEvents(files, undefined, [{ path: memory.memoryRoot, scope: 'memory' }]),
   }
@@ -132,7 +135,8 @@ export async function handleAipmRequest(
       if (url.pathname === '/aipm/projects') sendJson(res, 200, { projects: await helmFiles.projects() })
       else if (url.pathname === '/aipm/state') {
         const projects = await Promise.all((await helmFiles.projects()).map(async project => ({
-          ...project, docs: await docs.summary(project.name), records: await records.list(project.name),
+          ...project, stageFiles: await workbench.delivery.bindings(project.name),
+          docs: await docs.summary(project.name), records: await records.list(project.name),
         })))
         sendJson(res, 200, {
           root: helmFiles.root, home: await helmFiles.metadata('home'), projects,
@@ -140,6 +144,7 @@ export async function handleAipmRequest(
           trash: await helmFiles.trashList(), proposals: await helmProposals.list(), settings: await settings.read(),
         })
       }
+      else if (url.pathname === '/aipm/delivery') sendJson(res, 200, await workbench.delivery.load(query('project'), query('file'), query('ver')))
       else if (url.pathname === '/aipm/raw') sendRaw(res, await helmFiles.raw(query('project'), query('file')))
       else if (url.pathname === '/aipm/versions') sendJson(res, 200, { versions: await docs.versions(query('project'), query('file')) })
       else if (url.pathname === '/aipm/version') sendJson(res, 200, { markdown: await docs.version(query('project'), query('file'), query('ver')) })
@@ -184,8 +189,17 @@ export async function handleAipmRequest(
       if (typeof data.allow !== 'boolean') throw new HelmFileError('invalidData')
       await helmProposals.decide(string(data.id), data.allow, data.merged === undefined ? undefined : string(data.merged))
       sendJson(res, 200, { ok: true })
+    } else if (url.pathname === '/aipm/delivery') {
+      if (req.headers['content-type']?.split(';')[0]?.trim() !== 'application/json') throw new HelmFileError('invalidData', 415)
+      const project = string(data.project)
+      if (data.op === 'bind') {
+        await workbench.delivery.bind(project, data.stage, string(data.file))
+        sendJson(res, 200, { ok: true })
+      } else if (data.op === 'save') {
+        sendJson(res, 200, await workbench.delivery.save(project, string(data.file), string(data.ver), data))
+      } else throw new HelmFileError('invalidData')
     } else if (url.pathname === '/aipm/finalize') {
-      sendJson(res, 200, await docs.finalize(string(data.project), string(data.file), data.version))
+      sendJson(res, 200, await docs.finalize(string(data.project), string(data.file), data.version, data.selection))
     } else if (url.pathname === '/aipm/records') {
       const op = string(data.op)
       if (op !== 'add' && op !== 'update' && op !== 'remove') throw new HelmFileError('invalidData')

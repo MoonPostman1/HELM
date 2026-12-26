@@ -1,5 +1,7 @@
 /** Labels for HELM navigation, project work and the editable starting prompts. */
 export const helmZh = {
+  'helm.margin': 'HELM 旁批', 'helm.remaining': '{count} 处待确认', 'helm.marginHint': '红线标出原句，旁批是修改建议。接受后才写入。',
+  'helm.add': '在此新增', 'helm.remove': '删除标出的原文', 'helm.blank': '空行', 'helm.writeHintShort': '确认后才写入项目',
   'helm.home': '工作台', 'helm.projects': '我的项目', 'helm.inbox': '待确认', 'helm.all': '全部工具',
   'helm.recent': '最近项目', 'helm.history': '对话与分页', 'helm.quick': '常用与更多', 'helm.pins': '常用',
   'helm.searchKey': '⌘ K', 'helm.find': '搜索', 'helm.personal': '个人设置', 'helm.about': '关于 HELM', 'helm.change': '切换项目',
@@ -11,12 +13,12 @@ export const helmZh = {
   'helm.start': '从一个项目开始', 'helm.newHint': '把资料、讨论和文档收在一起', 'helm.link': '关联项目',
   'helm.noLink': '不关联项目', 'helm.scope': '在所选项目中开始新对话。附件和文件引用保留在原会话中。',
   'helm.idea': '梳理想法', 'helm.meeting': '整理会议', 'helm.write': '写需求',
-  'helm.ideaPrompt': '请和我一起梳理想法，先确认给谁用、解决什么问题。每次只问一个关键问题，给出可选方向、你的建议和取舍，也允许我自由补充。我的想法是：',
-  'helm.prdPrompt': '请和我一起写需求。先用通俗的话概括目标，再逐个确认用户、场景、首版范围和验收条件。关键分歧给出可选方案和理由，保留我的自定义回答。未确定的事实标为待确认。',
+  'helm.ideaPrompt': '请和我一起梳理想法，先确认给谁用、解决什么问题。每次只问一个关键问题，说明为什么问，举一个例子，允许先跳过。给出可选方向、你的建议和取舍，也允许我自由补充。我的想法是：',
+  'helm.prdPrompt': '请和我一起写需求。先用通俗的话概括目标，再逐个确认用户、场景、首版范围和验收条件。给每条功能标 FR 编号，分清本期、排除项和待确认项，写明权限、异常和可验证结果。关键分歧给出可选方案和理由，保留我的自定义回答。未确定的事实标为待确认。',
   'helm.space': '项目空间', 'helm.overview': '项目概览', 'helm.draft': '需求文档', 'helm.decisions': '决策记录',
   'helm.assets': '项目资料', 'helm.task': '研发任务', 'helm.verify': '验收与复盘', 'helm.focus': '专注阅读', 'helm.expand': '展开 HELM',
   'helm.discuss': '和 HELM 讨论', 'helm.prepare': '准备讨论提纲', 'helm.ask': '给我选项',
-  'helm.options': '围绕《{doc}》中最需要我拍板的一点，结合项目资料，给我 2 到 3 个可选择的方案，说明依据、利弊和推荐项。请用提问工具让我选择或自由补充，得到我的确认后再提出修订。',
+  'helm.options': '围绕《{doc}》中最需要我拍板的一点，结合项目资料，给我 2 到 3 个可选择的方案，说明为什么现在要问、依据、利弊和推荐项。举一个例子，允许先跳过。请用提问工具让我选择或自由补充，得到我的确认后再提出修订。',
   'helm.source': '依据文档', 'helm.noFinal': '先在需求文档中确认内容并定稿，再生成研发任务书。已有草稿仍可继续讨论。',
   'helm.needDoc': '先写下需求，再把验收条件变成可核对的清单。', 'helm.pending': '这份文档还有待处理的修订，请先核对。',
   'helm.delivery': '研发任务书', 'helm.acceptance': '验收记录', 'helm.scopeDoc': '已确认的需求', 'helm.choices': '已确认的决策',
@@ -34,6 +36,8 @@ export const helmZh = {
 
 /** English labels and drafts for the same workbench actions. */
 export const helmEn: Record<keyof typeof helmZh, string> = {
+  'helm.margin': 'HELM notes', 'helm.remaining': '{count} pending', 'helm.marginHint': 'Red lines mark the original. Only accepted suggestions are saved.',
+  'helm.add': 'Insert here', 'helm.remove': 'Remove marked text', 'helm.blank': 'Blank line', 'helm.writeHintShort': 'Saved only after confirmation',
   'helm.home': 'Home', 'helm.projects': 'My projects', 'helm.inbox': 'To confirm', 'helm.all': 'All tools',
   'helm.recent': 'Recent projects', 'helm.history': 'Chats and tabs', 'helm.quick': 'Shortcuts and more', 'helm.pins': 'Pinned',
   'helm.searchKey': '⌘ K', 'helm.find': 'Search', 'helm.personal': 'Personal settings', 'helm.about': 'About HELM', 'helm.change': 'Switch project',
@@ -45,12 +49,12 @@ export const helmEn: Record<keyof typeof helmZh, string> = {
   'helm.start': 'Start a project', 'helm.newHint': 'Keep files, discussions and documents together', 'helm.link': 'Link project',
   'helm.noLink': 'No project', 'helm.scope': 'Start a conversation in the selected project. File references and attachments stay in the original chat.',
   'helm.idea': 'Explore an idea', 'helm.meeting': 'Meeting notes', 'helm.write': 'Write requirements',
-  'helm.ideaPrompt': 'Help me explore this idea. Start with the audience and the problem. Ask one question at a time and give options, trade-offs and a recommendation. Let me answer freely. My idea is ',
-  'helm.prdPrompt': 'Help me write requirements. Explain the goal in plain language. Confirm users, scenarios, first release scope and acceptance criteria one at a time. Suggest options and let me enter my own answers. Flag unknown facts.',
+  'helm.ideaPrompt': 'Help me explore this idea. Start with the audience and the problem. Explain why each question matters, show one example and allow skipping. Ask one question at a time and give options, trade-offs and a recommendation. Let me answer freely. My idea is ',
+  'helm.prdPrompt': 'Help me write requirements. Explain the goal in plain language. Confirm users, scenarios, first release scope and acceptance criteria one at a time. Give features FR IDs, scope, exclusions, unknowns, permissions, errors and verifiable outcomes. Suggest options and let me enter my own answers. Flag unknown facts.',
   'helm.space': 'Project space', 'helm.overview': 'Overview', 'helm.draft': 'Requirements', 'helm.decisions': 'Decision log',
   'helm.assets': 'Project files', 'helm.task': 'Development tasks', 'helm.verify': 'Acceptance and review', 'helm.focus': 'Focus', 'helm.expand': 'Show HELM',
   'helm.discuss': 'Discuss with HELM', 'helm.prepare': 'Prepare a discussion', 'helm.ask': 'Suggest options',
-  'helm.options': 'Identify the most important open decision in {doc}. Use project evidence and suggest two or three options with trade-offs and your recommendation. Ask with the question tool so I can choose or write my own reply. Wait for my confirmation before proposing a revision.',
+  'helm.options': 'Identify the most important open decision in {doc}. Explain why this matters, give an example and allow skipping. Use project evidence and suggest two or three options with trade-offs and your recommendation. Ask with the question tool so I can choose or write my own reply. Wait for my confirmation before proposing a revision.',
   'helm.source': 'Source document', 'helm.noFinal': 'Finalize a requirements document before preparing a developer brief. You can continue discussing drafts.',
   'helm.needDoc': 'Write the requirements first to prepare an acceptance checklist.', 'helm.pending': 'Resolve outstanding revisions in the source first.',
   'helm.delivery': 'Developer brief', 'helm.acceptance': 'Acceptance record', 'helm.scopeDoc': 'Approved requirements', 'helm.choices': 'Confirmed decisions',

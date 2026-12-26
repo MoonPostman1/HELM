@@ -36,7 +36,8 @@ async function readCli(args: string[]): Promise<unknown> {
     const { stdout } = await execute(binary, [...args, '--json'], { timeout: 20_000, maxBuffer: 3_000_000, encoding: 'utf8',
       env: { PATH: process.env.PATH, HOME: homedir(), LANG: process.env.LANG ?? 'en_US.UTF-8', TMPDIR: process.env.TMPDIR,
         ...(dir ? { LARKSUITE_CLI_CONFIG_DIR: dir } : {}) } })
-    return JSON.parse(stdout) as unknown
+    const response: unknown = JSON.parse(stdout)
+    return response
   } catch (error: unknown) {
     throw failure(text(obj(error).stdout) + text(obj(error).stderr))
   }
@@ -62,7 +63,7 @@ function minuteTitle(value: unknown): string {
 }
 function minuteDate(meta: unknown): number {
   const when = /(?:开始时间|start time)\s*[:：]\s*(\d{4})[./-](\d{2})[./-](\d{2})\s+(\d{2}:\d{2}(?::\d{2})?)/iu.exec(text(obj(meta).description))
-  return when ? timestamp(when[1] + '-' + when[2] + '-' + when[3] + 'T' + when[4]) : 0
+  return when ? timestamp(when.slice(1, 4).join('-') + 'T' + (when[4] ?? '')) : 0
 }
 function windowFor(now: Date, days: 7 | 30) {
   const start = new Date(now)

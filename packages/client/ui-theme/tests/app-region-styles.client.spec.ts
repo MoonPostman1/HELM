@@ -73,10 +73,10 @@ const CHROME_ROWS: readonly ChromeRow[] = [
     height: ['height', '62px'],
   },
   {
-    file: 'client/ui-layout/src/client/HelmShell.module.css',
+    file: 'client/ui-layout/src/client/TopBar.module.css',
     selector: '.top',
     markup: 'client/ui-layout/src/client/TopBar.tsx',
-    height: ['height', '55px'],
+    height: ['height', '65px'],
   },
   {
     file: 'client/ui-settings-account/src/client/OnboardingSurface.module.css',
@@ -266,6 +266,13 @@ describe('window drag-region ownership', () => {
           .toBe(row.inset[1])
       }
     }
+  })
+
+  it('reserves space for macOS window controls in both wide and wrapped HELM headers', () => {
+    const file = 'client/ui-layout/src/client/TopBar.module.css'
+    const mac = ":global([data-platform='darwin']) .top"
+    expect(declaredValue(file, mac, 'padding-left')).toBe('max(0px, 83px - var(--inset))')
+    expect(declaredValue(file, mac + ' .wordmark', 'margin-left')).toBe('max(0px, 83px - var(--inset))')
   })
 
   it('marks its own window drag in every chrome row’s markup', () => {

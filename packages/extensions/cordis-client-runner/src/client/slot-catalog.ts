@@ -3292,6 +3292,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     ],
     ownerPropsReferences: [
       'DocumentContent',
+      'Report',
     ],
     standardProps: [
       'useResource: UseResource',
@@ -3347,6 +3348,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     ],
     ownerPropsReferences: [
       'DocumentTextPage',
+      'Report',
     ],
     standardProps: [
       'useResource: UseResource',
@@ -3451,6 +3453,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     ],
     ownerPropsReferences: [
       'DocumentContent',
+      'Report',
     ],
     standardProps: [
       'useResource: UseResource',

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="508" viewBox="0 0 1200 508" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">年假助手的九个验收用例</title>
+  <desc id="desc">查余额要核对本人查询、越权和超时。提交申请还要验证未确认、改字段和重复确认。这些是待执行的预期结果。</desc>
+  <style>
+    text{font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#182f30}
+    .title{font:600 38px "Songti SC","Noto Serif CJK SC","STSong",serif}
+    .tag{font:600 20px Georgia,serif;fill:#b8351c;letter-spacing:1px}
+    .label{font-size:21px;fill:#4c5b55;letter-spacing:2px}
+    .item{font-size:25px}
+    .no{font:italic 24px Georgia,serif;fill:#bf3c1e}
+    .note{font:29px "Kaiti SC","STKaiti","Noto Serif CJK SC",serif;fill:#196360}
+  </style>
+  <rect width="1200" height="508" fill="#f6f2e7"/>
+  <g transform="translate(58 47)" fill="#ce3e1c">
+    <path d="M0-20 3-6 13-13 6-3 20 0 6 3 13 13 3 6 0 20-3 6-13 13-6 3-20 0-6-3-13-13-3-6Z"/>
+    <circle r="2.6" fill="#f6f2e7"/>
+  </g>
+  <text x="91" y="55" class="label">年假助手　/　v0.1</text>
+  <text x="1156" y="55" text-anchor="end" class="label">验收用例　·　预期结果</text>
+  <path d="M43 81H1157M43 475H1157M43 479H1157" stroke="#304340"/>
+  <path d="M581 111V445" stroke="#a29c8d" stroke-dasharray="3 6"/>
+  <g transform="translate(48 0)">
+    <text y="149" class="title">查询本人余额</text>
+    <g transform="translate(254 120) rotate(-5)">
+      <rect width="91" height="35" fill="none" stroke="#bd3b1c" stroke-width="1.7"/>
+      <text x="46" y="25" text-anchor="middle" class="tag">FR-01</text>
+    </g>
+    <text class="no" y="209">01</text><text class="item" x="52" y="209">查询本人余额，核对天数与数据来源。</text>
+    <text class="no" y="253">02</text><text class="item" x="52" y="253">无权代查，不能看到同事的余额。</text>
+    <text class="no" y="297">03</text><text class="item" x="52" y="297">查询超时，说明暂时无法获取数据。</text>
+    <g transform="translate(76 394) rotate(-3)">
+      <path d="M-15 0Q-57-4-44-60m-10 12 10-13 5 16" stroke="#b94321" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <text class="note">查余额这一步，不能生成请假单。</text>
+      <path fill="#c8411e" d="M201 11Q300 3 408 9L407 11Q300 8 201 14Z"/>
+    </g>
+  </g>
+  <g transform="translate(628 0)">
+    <text y="149" class="title">确认后提交申请</text>
+    <g transform="translate(293 120) rotate(-5)">
+      <rect width="91" height="35" fill="none" stroke="#bd3b1c" stroke-width="1.7"/>
+      <text x="46" y="25" text-anchor="middle" class="tag">FR-02</text>
+    </g>
+    <text class="no" y="209">01</text><text class="item" x="52" y="209">展示摘要，用户确认后提交并返回回执。</text>
+    <text class="no" y="253">02</text><text class="item" x="52" y="253">用户没有权限，拒绝提交。</text>
+    <text class="no" y="297">03</text><text class="item" x="52" y="297">提交超时，先查原单，避免重复提交。</text>
+    <text class="no" y="341">04</text><text class="item" x="52" y="341">只问能否办理，先澄清意图。</text>
+    <text class="no" y="385">05</text><text class="item" x="52" y="385">修改日期后，重新展示摘要并确认。</text>
+    <text class="no" y="429">06</text><text class="item" x="52" y="429">连续确认两次，只产生一笔申请。</text>
+  </g>
+</svg>

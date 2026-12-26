@@ -42,7 +42,8 @@ export function AutomationsPage() {
       {error && <div role="alert" className={ui.warning}>{error}</div>}
       {!state && !error && <div className={css.empty}><span className={css.spinner} /></div>}
       {state && jobs.map((key) => {
-        const item = state.jobs[key]
+        const available: Partial<IntegrationState['jobs']> = state.jobs
+        const item = available[key]
         if (!item) return null
         const name = t(`auto.${key}`)
         const link = links[key]

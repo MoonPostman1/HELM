@@ -251,10 +251,10 @@ export interface HelmSidebarState { collapsed: boolean; open: string[] }
 export function loadSidebar(): HelmSidebarState {
   const data = read(SIDEBAR_KEY)
   const source = typeof data === 'object' && data !== null && !Array.isArray(data) ? data as Record<string, unknown> : {}
-  return { collapsed: source.collapsed === true, open: Array.isArray(source.open) ? source.open.filter((item: unknown): item is string => typeof item === 'string') : [] }
+  return { collapsed: source.docked !== true, open: Array.isArray(source.open) ? source.open.filter((item: unknown): item is string => typeof item === 'string') : [] }
 }
 /**
  * Persist sidebar collapse and expanded project folders.
  * @param state - state to store.
  */
-export function saveSidebar(state: HelmSidebarState): void { write(SIDEBAR_KEY, state) }
+export function saveSidebar(state: HelmSidebarState): void { write(SIDEBAR_KEY, { docked: !state.collapsed, open: state.open }) }

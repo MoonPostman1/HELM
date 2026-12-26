@@ -264,3 +264,107 @@ describe('HELM local integration routes', () => {
     expect(await missing.json()).toEqual({ status: 'missing', models: [] })
   })
 })
+describe('release scope, document assignments and evidence', () => {
+  const project = '离线演练'
+  const file = 'prD.md'
+  const ver = 'v0.1'
+  const ref = { project, file, ver }
+  const path = query('/aipm/delivery', ref)
+  const markdown = '# 试点\nFR-01 查询本人年假余额'
+  const draft = { mode: 'verify', notes: '暂缺回执', format: 'local', checks: [true, false, false], reviewer: '', rows: [], associations: [] }
+  async function post(data: Record<string, unknown>) {
+    return fetch(base + '/aipm/delivery', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...ref, ...data }) })
+  }
+  async function item(text: string) {
+    const res = await call('/aipm/records', { op: 'add', project, kind: 'decisions', item: { text, source: '试点问题', status: 'decided', choice: '只读' } })
+    expect(res.status).toBeLessThan(300)
+    return res.json.item as { id: string; text: string; choice: string; source: string }
+  }
+  async function create() {
+    await workbench.files.create(project)
+    return workbench.files.save(project, file, markdown, null)
+  }
+  it('freezes only confirmed decisions and rejects a changed choice on finalization', async () => {
+    const { version } = await create()
+    const selected = await item('查年假')
+    await item('查客户')
+    expect((await call('/aipm/finalize', { project, file, version, selection: [{ ...selected, choice: '写入' }] })).status).toBe(409)
+    expect((await call('/aipm/finalize', { project, file, version, selection: [selected] })).json).toEqual({ ver })
+    await item('提交请假')
+    await call('/aipm/records', { op: 'remove', project, kind: 'decisions', item: { id: selected.id } })
+    const data = (await call(path)).json
+    expect(data.frozen).toEqual([{ id: selected.id, text: '查年假', choice: '只读', source: '试点问题' }])
+    expect(JSON.stringify(data)).not.toContain('提交请假')
+    expect(data.markdown).toBe(markdown)
+  })
+  it('leaves legacy scope unknown and never infers a membership from timestamps', async () => {
+    const { version } = await create()
+    await item('提交请假')
+    await workbench.docs.finalize(project, file, version)
+    await rm(join(root, project, '.helm', 'versions', file, ver + '.scope.json'))
+    expect((await call(path)).json.frozen).toBeNull()
+  })
+  it('resumes the same checkpoint, rejects stale or dirty updates and separates old observations', async () => {
+    const { version } = await create()
+    await workbench.docs.finalize(project, file, version)
+    const data = (await call(path)).json
+    const request = { op: 'save', revision: data.revision, progress: draft }
+    expect((await post(request)).status).toBe(200)
+    expect((await post(request)).status).toBe(409)
+    const restored = await workbench.delivery.load(project, file, ver)
+    expect(restored.saved).toMatchObject(draft)
+    const updated = await workbench.files.save(project, file, markdown + '\nFR-02 提交请假', version)
+    expect((await call(path)).status).toBe(409)
+    expect((await post({ ...request, revision: restored.revision })).status).toBe(409)
+    await workbench.docs.finalize(project, file, updated.version)
+    expect((await call(path)).status).toBe(409)
+    expect(await workbench.delivery.load(project, file, 'v0.2')).toMatchObject({ saved: null, previous: { ver, markdown, saved: draft } })
+  })
+  it('does not accept unsupported states, unproven passes or non-JSON writes', async () => {
+    const { version } = await create()
+    await workbench.docs.finalize(project, file, version)
+    const { revision } = (await call(path)).json
+    for (const status of ['passed', 'assumed']) {
+      const rows = [{ status, actual: '回答成功', proof: '', key: 'R01-valid', environment: '沙箱' }]
+      expect((await post({ op: 'save', revision, progress: { ...draft, rows } })).status).toBe(400)
+    }
+    const unsigned = { ...draft, reviewer: '测试', attested: true }
+    expect((await post({ op: 'save', revision, progress: unsigned })).status).toBe(400)
+    expect((await call('/aipm/delivery', { op: 'bind', ...ref, stage: 4 })).status).toBe(415)
+    expect((await call(path)).json.saved).toBeNull()
+  })
+  it('moves assignments and checkpoints on rename and honors read-only mode', async () => {
+    const { version } = await create()
+    await workbench.docs.finalize(project, file, version)
+    const { revision } = (await call(path)).json
+    const bind = { op: 'bind', stage: 4 }
+    expect((await post({ ...bind, stage: 8 })).status).toBe(400)
+    expect((await post(bind)).status).toBe(200)
+    expect((await post({ op: 'save', revision, progress: draft })).status).toBe(200)
+    await workbench.files.rename(project, file, '约定.md', version)
+    expect(await workbench.delivery.bindings(project)).toEqual({ '4': '约定.md' })
+    const loaded = await workbench.delivery.load(project, '约定.md', ver)
+    expect(loaded.saved).toMatchObject(draft)
+    await workbench.settings.update({ readOnly: true })
+    expect((await post({ ...bind, file: '' })).status).toBe(403)
+    expect((await post({ op: 'save', file: '约定.md', revision: loaded.revision, progress: draft })).status).toBe(403)
+    expect((await call('/aipm/state')).json.projects).toMatchObject([{ stageFiles: { '4': '约定.md' } }])
+    await workbench.settings.update({ readOnly: false })
+    expect((await post({ ...bind, file: '' })).status).toBe(200)
+    expect(await workbench.delivery.bindings(project)).toEqual({})
+  })
+  it('blocks pending and interrupted proposals until they have been resolved', async () => {
+    const { version } = await create()
+    await workbench.docs.finalize(project, file, version)
+    const controller = new AbortController()
+    const waiting = workbench.proposals.gate(execution('write', { file_path: file, content: '改写' }, join(root, project), controller.signal), async () => ({ kind: 'allow' }))
+    try {
+      for (let i = 0; i < 100 && !(await workbench.proposals.list()).length; i++) await new Promise(resolve => setTimeout(resolve, 5))
+      expect((await call(path)).status).toBe(409)
+    } finally { controller.abort(); await waiting }
+    expect((await call(path)).status).toBe(409)
+    const row = (await workbench.proposals.list())[0]!
+    await workbench.proposals.decide(row.id, false)
+    expect((await call(path)).status).toBe(200)
+  })
+})

@@ -14,7 +14,7 @@ export const HELM_STAGE_COUNT = 8
 // File-name patterns of each stage's main document, in stage order.
 const STAGE_PATTERNS: readonly RegExp[] = [
   /问题定义|problem/iu, /用户研究|访谈|research/iu, /竞品|competi/iu, /立项|proposal/iu,
-  /PRD/u, /评测|eval/iu, /验收|launch/iu, /复盘|retro/iu,
+  /prd|需求文档|产品需求/iu, /评测|eval/iu, /验收|launch/iu, /复盘|retro/iu,
 ]
 const FRESH_WINDOW = 7 * 24 * 60 * 60 * 1000
 
@@ -33,7 +33,7 @@ export function stageKey(index: number): HelmKey { return STAGE_KEYS[Math.max(0,
  */
 export function stageDocKey(index: number): HelmKey { return STAGE_DOC_KEYS[Math.max(0, Math.min(STAGE_DOC_KEYS.length - 1, index))] ?? 'stageDoc.0' }
 
-const STAGE_METHOD_KEYS = ['stageMethod.0', 'stageMethod.1', 'stageMethod.2', 'stageMethod.3', 'stageMethod.4'] as const satisfies readonly HelmKey[]
+const STAGE_METHOD_KEYS = ['stageMethod.0', 'stageMethod.1', 'stageMethod.2', 'stageMethod.3', 'stageMethod.4', 'stageMethod.5', 'stageMethod.6', 'stageMethod.7'] as const satisfies readonly HelmKey[]
 const STAGE_QUESTION_KEYS = ['stageQuestion.0', 'stageQuestion.1', 'stageQuestion.2', 'stageQuestion.3', 'stageQuestion.4', 'stageQuestion.5', 'stageQuestion.6', 'stageQuestion.7'] as const satisfies readonly HelmKey[]
 /**
  * Dictionary key of the method that drafts a stage's main document.
@@ -61,17 +61,25 @@ export function openProposalsFor(proposals: readonly HelmProposal[], project: st
 }
 
 /** One stage of the progress strip. */
-export interface HelmStageSlot { index: number; file: string | null; state: 'done' | 'doing' | 'none' }
+export interface HelmStageSlot { index: number; file: string | null; state: 'done' | 'doing' | 'none' | 'changed' | 'choose' }
+function derived(name: string): boolean {
+  return /^(?:研发任务书|任务拆解|AI 方案|Agent 架构|版本变化|Delivery brief|Development tasks|Agent design|Version changes)/iu.test(name)
+    || /访谈原始记录|原始访谈|原始资料|原始记录|录音转写|会议录音|raw transcript/iu.test(name)
+}
 /**
- * Match each stage to the project's first document whose name names it.
+ * Use explicit assignments first, and leave ambiguous matches for the user.
  * @param project - project data.
  * @returns eight stage slots; finalized documents are `done`, other matches `doing`.
  */
 export function stageSlots(project: HelmProject): HelmStageSlot[] {
   return STAGE_PATTERNS.map((pattern, index) => {
-    const file = project.documents.find(name => pattern.test(name)) ?? null
+    const bound = project.stageFiles?.[String(index)]
+    const candidates = project.documents.filter(name => !derived(name) && pattern.test(name)
+      && (index === 4 || !isRequirementsDocument(name)))
+    const file = bound && project.documents.includes(bound) ? bound : candidates.length === 1 ? candidates[0] ?? null : null
+    if (!file && candidates.length > 1) return { index, file: null, state: 'choose' }
     const meta = file === null ? undefined : project.docs[file]
-    return { index, file, state: file === null ? 'none' : meta?.final === true ? 'done' : 'doing' }
+    return { index, file, state: file === null ? 'none' : meta?.dirty ? 'changed' : meta?.final === true ? 'done' : 'doing' }
   })
 }
 /**
@@ -223,8 +231,9 @@ export function shownSession(list: HelmSessionList): string | undefined {
 /**
  * Match the existing PRD naming conventions across the project navigation and handoff pages.
  * @param name - File name within the selected project.
+ * @param project - Optional explicit main document binding.
  * @returns Whether this file belongs to the requirements section.
  */
-export function isRequirementsDocument(name: string): boolean {
-  return /prd|需求文档|产品需求/iu.test(name)
+export function isRequirementsDocument(name: string, project?: HelmProject): boolean {
+  return project?.stageFiles?.['4'] === name || ((STAGE_PATTERNS[4]?.test(name) ?? false) && !derived(name))
 }

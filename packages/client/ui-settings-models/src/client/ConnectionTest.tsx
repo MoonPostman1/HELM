@@ -32,7 +32,7 @@ export function ConnectionTest({ provider, t }: { provider: string; t: (key: key
     {models === undefined
       ? <button type="button" className={styles['secondaryButton']} disabled={busy} onClick={() => { void request() }}>{t('probe')}</button>
       : <>
-        <select className={`${styles['input']} ${styles['selectInput']}`} aria-label={t('model')} value={model} disabled={busy} onChange={event => { setModel(event.target.value); setMessage('') }}>
+        <select className={`${styles['input']} ${styles['selectInput']}`} aria-label={t('model')} value={model} disabled={busy} onChange={(event) => { setModel(event.target.value); setMessage('') }}>
           {models.map(id => <option key={id} value={id}>{id}</option>)}
         </select>
         <button type="button" className={styles['secondaryButton']} disabled={busy} onClick={() => { void request(model) }}>{t(busy ? 'probeWait' : 'probeGo')}</button>

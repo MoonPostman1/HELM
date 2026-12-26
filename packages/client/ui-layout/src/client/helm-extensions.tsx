@@ -17,7 +17,7 @@ import { StageStrip } from './pages/StageStrip.tsx'
 export interface HelmDocViewProps { project: HelmProject; file: string }
 /** The replaceable seats. */
 export interface HelmExtensions {
-  /** Renders a `doc:<project>/<file>` tab. Default: the document beside its conversation, with inline revisions. */
+  /** Renders a document and its conversation with margin notes in Compare and inline changes in Document. */
   DocView: ComponentType<HelmDocViewProps>
   /** The project folder's 梳理进度 strip. Default: stages derived from existing documents; missing stages open a co-writing document tab. */
   StageStrip: ComponentType<{ project: HelmProject }>

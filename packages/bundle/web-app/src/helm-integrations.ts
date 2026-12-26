@@ -151,7 +151,7 @@ export class HelmIntegrations {
           output = await helmNews(config.sources)
           const words = config.keywords.toLowerCase().split(/[\s,，、;；]+/u).filter(Boolean)
           const matches = output.news.filter(item => !words.length || words.some(word => (item.title + ' ' + item.source).toLowerCase().includes(word)))
-          result = '共 ' + output.news.length + ' 条' + (words.length ? '，命中关注词 ' + matches.length + ' 条' : '') +
+          result = '共 ' + String(output.news.length) + ' 条' + (words.length ? '，命中关注词 ' + String(matches.length) + ' 条' : '') +
             (output.failed.length ? '\n无法读取 ' + output.failed.join('、') : '') +
             '\n' + matches.slice(0, 20).map(row => '- ' + row.source + ' · ' + row.title).join('\n')
         } else if (key === 'minutes') result = await minutesDigest(now)

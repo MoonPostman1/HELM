@@ -30,3 +30,30 @@ body {
 [data-dsh-automatic-focus]:focus:focus-visible {
   outline: none;
 }
+
+/* HELM print palette. The workbench and its portaled controls share these pairs. */
+body {
+  --dsw-alias-helm-paper: #f6f2e7;
+  --dsw-alias-helm-ink: #172c2e;
+  --dsw-alias-helm-folder: #254041;
+  --dsw-alias-helm-note: #5b615a;
+  --dsw-alias-helm-rule: #bab8a9;
+  --dsw-alias-helm-red: #bc3b20;
+  --dsw-alias-helm-pigment: #d64320;
+  --dsw-alias-helm-green: #256059;
+  --dsw-alias-helm-ochre: #885628;
+  --dsw-alias-helm-action: #c63c1d;
+  --dsw-alias-helm-on-action: #fffdf4;
+  --dsw-helm-print-filter: none;
+}
+body[data-ds-dark-theme] {
+  --dsw-alias-helm-paper: #182425;
+  --dsw-alias-helm-ink: #f6f2e7;
+  --dsw-alias-helm-note: #c8c7bc;
+  --dsw-alias-helm-rule: #697474;
+  --dsw-alias-helm-red: #ff9271;
+  --dsw-alias-helm-pigment: #ff805c;
+  --dsw-alias-helm-green: #8fd7c9;
+  --dsw-alias-helm-ochre: #efbb82;
+  --dsw-helm-print-filter: invert(1) hue-rotate(180deg) saturate(.85);
+}

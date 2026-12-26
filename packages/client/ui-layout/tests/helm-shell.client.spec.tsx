@@ -49,7 +49,8 @@ function setRows(rows: readonly ({ id: string } & Partial<Omit<Row, 'id'>>)[]): 
   list = { ids: Object.keys(byId) as SessionId[], byId, phase: 'ready', projectionsBySession: {} }
   act(() => { for (const listener of listeners) listener() })
 }
-let fetchMock: ReturnType<typeof vi.fn>
+type FetchFixture = (url: string, init?: RequestInit) => Promise<{ ok: boolean; json: () => Promise<unknown> }>
+let fetchMock: ReturnType<typeof vi.fn<FetchFixture>>
 let opened: Record<string, unknown>[]
 const onOpen = (event: Event): void => { opened.push((event as CustomEvent<Record<string, unknown>>).detail) }
 function ready(detail: Record<string, unknown>): void {
@@ -76,7 +77,7 @@ beforeEach(() => {
   opened = []
   window.addEventListener('aipm-open-project', onOpen)
   setRows([])
-  fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+  fetchMock = vi.fn<FetchFixture>(async (url: string, init?: RequestInit) => {
     const body = init?.body === undefined ? undefined : JSON.parse(init.body as string) as Record<string, unknown>
     const data = url === '/aipm/state' ? state
       : url === '/aipm/settings' ? { ...state.settings, ...body }
@@ -97,7 +98,7 @@ describe('HELM shell', () => {
   it('uses HELM branding, existing workspace data and the four meanings', async () => {
     mount()
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toContain('LZX')
-    expect(await screen.findByText('客服Agent · PRD')).not.toBeNull()
+    expect(await screen.findByRole('button', { name: /客服Agent.*PRD.*核对修订/u })).not.toBeNull()
     fireEvent.click(screen.getAllByRole('button', { name: '关于 HELM' })[0]!)
     const brand = await screen.findByRole('dialog')
     for (const label of ['Hub','Execution','Leadership','Momentum']) expect(within(brand).getByText(new RegExp(label,'u'))).not.toBeNull()
@@ -146,7 +147,7 @@ describe('HELM shell', () => {
 
   it('counts the inbox into the brief and badge and records a finished todo', async () => {
     const view = mount()
-    fireEvent.click(await screen.findByText('收件箱有 2 件事等你确认或拍板，还有 1 条待办。'))
+    fireEvent.click(await screen.findByRole('button', { name: '收件箱有 2 件事等你确认或拍板，还有 1 条待办。' }))
     await waitFor(() => { expect(view.container.querySelector('[data-helm-page]')?.getAttribute('data-helm-page')).toBe('inbox') })
     expect(screen.getByText('修订：PRD')).not.toBeNull()
     expect(screen.getByText('首版做不做自动退款')).not.toBeNull()
@@ -158,7 +159,7 @@ describe('HELM shell', () => {
 
   it('records a decision chosen in the inbox', async () => {
     mount()
-    fireEvent.click(await screen.findByText('收件箱有 2 件事等你确认或拍板，还有 1 条待办。'))
+    fireEvent.click(await screen.findByRole('button', { name: '收件箱有 2 件事等你确认或拍板，还有 1 条待办。' }))
     fireEvent.click(await screen.findByText('首版做不做自动退款'))
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByRole('radio', { name: '做' }))
@@ -194,7 +195,7 @@ describe('HELM shell', () => {
     const page = () => view.container.querySelector('[data-helm-page]')?.getAttribute('data-helm-page')
     await waitFor(() => { expect(page()).toBe('projects') })
     const card = () => view.container.querySelector('[class*="folderCard"]')!
-    const tabs = () => JSON.parse(localStorage.getItem('aipm.helm.tabs.v1') ?? '{}') as unknown
+    const tabs = (): unknown => JSON.parse(localStorage.getItem('aipm.helm.tabs.v1') ?? '{}')
     fireEvent.click(card())
     await waitFor(() => { expect(tabs()).toMatchObject({ tabs: ['home', 'project:客服Agent'], active: 'project:客服Agent' }) })
     press('BracketLeft')
@@ -275,38 +276,43 @@ describe('HELM shell', () => {
 
 describe('HELM API and workflow pages', () => {
   it('opens the existing models section from the header', async () => {
-    const callback = vi.fn()
-    window.addEventListener('aipm-open-settings', callback, { once: true })
+    const callback = vi.fn<(event: CustomEvent<string>) => void>()
+    window.addEventListener('aipm-open-settings', (e) => { callback(e as CustomEvent<string>) }, { once: true })
     mount()
     fireEvent.click(await screen.findByRole('button', { name: '工作偏好' }))
     fireEvent.click(await screen.findByRole('button', { name: /^API 设置/u }))
     expect(callback.mock.calls[0]?.[0]?.detail).toBe('models')
   })
-  it('routes the ten methods to a project, leaving the draft unsent', async () => {
-    mount()
-    fireEvent.click(await screen.findByRole('button', { name: '全部工具' }))
-    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: /^方法地图/u }))
-    const methods = await screen.findAllByRole('button', { name: /使用方法/u })
-    expect(methods).toHaveLength(10)
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: '客服Agent' } })
-    fireEvent.click(methods[0]!)
-    await waitFor(() => { expect(opened.at(-1)).toMatchObject({ path: state.projects[0]?.path, draft: expect.stringContaining('/aipm-problem-definition') }) })
-    expect(opened.at(-1)?.submit).not.toBe(true)
-  })
+  it.each([[0, 'problem-definition'], [10, 'eval-design'], [11, 'delivery-check'], [12, 'iteration-review']] as const)(
+    'routes method %i to the selected project without submitting', async (index, method) => {
+      mount()
+      fireEvent.click(await screen.findByRole('button', { name: '全部工具' }))
+      fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: /^方法地图/u }))
+      const methods = await screen.findAllByRole('button', { name: /使用方法/u })
+      expect(methods).toHaveLength(13)
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: '客服Agent' } })
+      fireEvent.click(methods[index]!)
+      await waitFor(() => {
+        expect(opened.at(-1)?.path).toBe(state.projects[0]?.path)
+        expect(opened.at(-1)?.draft).toContain('/aipm-' + method)
+      })
+      expect(opened.at(-1)?.submit).not.toBe(true)
+    })
   it('allows manual meeting notes when Feishu is signed out', async () => {
     mount()
-    await screen.findByText('收件箱有 2 件事等你确认或拍板，还有 1 条待办。')
+    await screen.findByRole('button', { name: '收件箱有 2 件事等你确认或拍板，还有 1 条待办。' })
     fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ loggedIn: false }) })
     fireEvent.click(await screen.findByRole('button', { name: '整理会议' }))
     expect(await screen.findByText('待授权')).not.toBeNull()
     fireEvent.change(screen.getByLabelText('会议记录'), { target: { value: '本周确认第一版只读' } })
     fireEvent.click(screen.getByRole('button', { name: '让 AI 整理' }))
-    expect(opened.at(-1)).toMatchObject({ path: HOME, draft: expect.stringContaining('本周确认第一版只读') })
+    expect(opened.at(-1)?.path).toBe(HOME)
+    expect(opened.at(-1)?.draft).toContain('本周确认第一版只读')
     expect(opened.at(-1)?.submit).not.toBe(true)
   })
   it('shows the signed-in identity, switches to a month and imports one summary without sending it', async () => {
     mount()
-    await screen.findByText('收件箱有 2 件事等你确认或拍板，还有 1 条待办。')
+    await screen.findByRole('button', { name: '收件箱有 2 件事等你确认或拍板，还有 1 条待办。' })
     const queue = (data: object) => fetchMock.mockResolvedValueOnce({ ok: true, json: async () => data })
     queue({ loggedIn: true, userName: '测试人员', loginCommand: 'lark-cli auth login' })
     fireEvent.click(await screen.findByRole('button', { name: '整理会议' }))
@@ -324,7 +330,7 @@ describe('HELM API and workflow pages', () => {
     expect(JSON.parse(fetchMock.mock.calls.at(-1)?.[1]?.body as string)).toEqual({ op: 'minutes', days: 30 })
     queue({ title: '项目会', summary: '先调研', todos: ['整理问题'] })
     fireEvent.click(screen.getByRole('button', { name: '导入摘要' }))
-    await waitFor(() => { expect((screen.getByLabelText('会议记录') as HTMLTextAreaElement).value).toBe('## 项目会\n先调研\n- [ ] 整理问题') })
+    await waitFor(() => { expect(screen.getByLabelText<HTMLTextAreaElement>('会议记录').value).toBe('## 项目会\n先调研\n- [ ] 整理问题') })
     expect(fetchMock.mock.calls.some(call => call[0] === '/aipm/mutate')).toBe(false)
     expect(opened.some(item => item.submit === true)).toBe(false)
   })
@@ -346,7 +352,7 @@ describe('HELM local feeds and timers', () => {
   const fixture = { jobs, keywords: 'agent', sources: ['openai'], news: [{ source: 'Test', title: 'Agent notes', url: 'https://example.org/notes', at: 0 }], failed: [] }
   async function show(name: string) {
     mount()
-    await screen.findByText('收件箱有 2 件事等你确认或拍板，还有 1 条待办。')
+    await screen.findByRole('button', { name: '收件箱有 2 件事等你确认或拍板，还有 1 条待办。' })
     fetchMock.mockResolvedValueOnce({ ok: true, json: async () => fixture })
     fireEvent.click(screen.getByRole('button', { name: '全部工具' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: new RegExp('^' + name, 'u') }))
@@ -358,7 +364,7 @@ describe('HELM local feeds and timers', () => {
     fireEvent.click(screen.getByRole('button', { name: '命中关注词 · 1' }))
     fireEvent.change(screen.getByLabelText('关联项目'), { target: { value: '客服Agent' } })
     fireEvent.click(screen.getByRole('button', { name: '存为证据' }))
-    expect(JSON.parse(fetchMock.mock.calls.find(call => call[0] === '/aipm/records')?.[1]?.body)).toMatchObject({
+    expect(JSON.parse(fetchMock.mock.calls.find(call => call[0] === '/aipm/records')?.[1]?.body as string)).toMatchObject({
       project: '客服Agent', kind: 'evidence', item: { source: 'https://example.org/notes' },
     })
   })
@@ -367,12 +373,11 @@ describe('HELM local feeds and timers', () => {
     expect(await screen.findAllByRole('switch')).toHaveLength(5)
     const enable = screen.getByRole('switch', { name: '晨间简报' }) as HTMLInputElement
     expect(enable.checked).toBe(false)
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ ...fixture, jobs: { ...jobs, morning: { ...jobs.morning, enabled: true } } }),
-    })
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({
+      ...fixture, jobs: { ...jobs, morning: { ...jobs.morning, enabled: true } },
+    }) })
     fireEvent.click(enable)
     await waitFor(() => { expect(enable.checked).toBe(true) })
-    expect(JSON.parse(fetchMock.mock.calls.at(-1)?.[1]?.body)).toMatchObject({ op: 'schedule', enabled: true, time: '09:00', job: 'morning' })
+    expect(JSON.parse(fetchMock.mock.calls.at(-1)?.[1]?.body as string)).toMatchObject({ op: 'schedule', enabled: true, time: '09:00', job: 'morning' })
   })
 })
