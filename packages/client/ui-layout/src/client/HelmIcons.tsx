@@ -1,4 +1,4 @@
-/** Stroke icons and the LZX orb from the v3 prototype (`prototypes/helm-v3/app.js`, map `P`). */
+/** Stroke icons and the LZX orb. */
 import { helmLogo } from './helm-logo.ts'
 import css from './HelmShell.module.css'
 
